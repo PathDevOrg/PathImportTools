@@ -12,7 +12,7 @@
       "web/src/**/*.{ts,tsx,css}",
       "web/public/sw.js",
       "worker/**/*.js",
-      "scripts/**/*.mjs",
+      "scripts/**/*.js",
       "package.json",
       "biome.json",
       "vitest.config.ts",

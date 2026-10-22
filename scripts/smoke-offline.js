@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { chromium } from "playwright";
-import { withPreview } from "./smoke-common.mjs";
+import { withPreview } from "./smoke-common.js";
 
 await withPreview(4181, async (baseUrl) => {
   const browser = await chromium.launch();

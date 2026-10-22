@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { zipSync } from "fflate";
-import { openPage, withPreview } from "./smoke-common.mjs";
+import { openPage, withPreview } from "./smoke-common.js";
 
 await withPreview(4176, async (baseUrl) => {
   const gzBytes = readFileSync(monthlyGzPath);

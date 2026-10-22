@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { openPage, withPreview } from "./smoke-common.mjs";
+import { openPage, withPreview } from "./smoke-common.js";
 
 const useDirectory = process.argv.includes("--dir");
 const port = useDirectory ? 4178 : 4177;

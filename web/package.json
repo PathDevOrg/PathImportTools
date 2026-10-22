@@ -5,10 +5,10 @@
   "private": true,
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc -p tsconfig.json && vite build && node ../scripts/generate-cache-manifest.mjs",
+    "build": "tsc -p tsconfig.json && vite build && node ../scripts/generate-cache-manifest.js",
     "preview": "vite preview --host 127.0.0.1",
-    "predev": "node ../scripts/copy-sqlite-wasm.mjs",
-    "prebuild": "node ../scripts/copy-sqlite-wasm.mjs"
+    "predev": "node ../scripts/copy-sqlite-wasm.js",
+    "prebuild": "node ../scripts/copy-sqlite-wasm.js"
   },
   "dependencies": {
     "@aura-importer/converter": "0.1.0",

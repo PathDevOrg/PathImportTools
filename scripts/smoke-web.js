@@ -1,6 +1,6 @@
 import { open } from "node:fs/promises";
 import { strToU8, zipSync } from "fflate";
-import { openPage, withPreview } from "./smoke-common.mjs";
+import { openPage, withPreview } from "./smoke-common.js";
 
 await withPreview(4175, async (baseUrl) => {
   await runMockedDirectoryCheck(baseUrl);
