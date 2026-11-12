@@ -33,7 +33,7 @@ Path Import operates entirely in the browser using SQLite WebAssembly. Every fil
 3. Path Import reads and processes all timeline records locally via SQLite WebAssembly.
 4. The resulting `.db` import database file is saved to your selected folder or downloaded to your disk.
 5. Transfer the `.db` file to your iPhone using AirDrop, iCloud Drive, or the Files app.
-6. Open **Path** on your iPhone, navigate to **Settings > Data Management > Import Data**, and select the `.db` file to import your full location chronicle.
+6. Open **Path** on your iPhone, navigate to **Settings > Data Management > Backup & Restore > Import Data**, and select the `.db` file to import your full location chronicle.
 
 ## Frequently Asked Questions (FAQ)
 

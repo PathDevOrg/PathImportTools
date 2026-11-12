@@ -75,7 +75,7 @@ const enTranslations: TranslationStrings = {
   statsPois: "places",
   handoffTitle: "How to import into Path on iPhone",
   handoffStep1: "Transfer the .db file to your iPhone via AirDrop or iCloud Drive.",
-  handoffStep2: "Open Path on your iPhone, then go to Settings → Data Management → Import Data.",
+  handoffStep2: "Open Path on your iPhone, then go to Settings → Data Management → Backup & Restore → Import Data.",
   handoffStep3: "Select the database file to start importing your timeline.",
   rangeReplaceNotice:
     "Importing replaces the timeline Path recorded on your iPhone for {range}. If you used Path during these dates, export a backup in Path first.",
@@ -99,8 +99,10 @@ const zhHansTranslations: TranslationStrings = {
   cancelConfirm: "确定要取消本次转换吗？所有已处理进度将被丢弃。",
   completeStep: "第 3 步，共 3 步",
   completeTitle: "导入文件已准备就绪",
-  completeSavedBody: "导入数据库已保存在所选文件夹中。在 iPhone 上打开 Path，进入【设置】→【数据管理】→【导入数据】。",
-  completeDownloadBody: "导入数据库已自动下载。在 iPhone 上打开 Path，进入【设置】→【数据管理】→【导入数据】。",
+  completeSavedBody:
+    "导入数据库已保存在所选文件夹中。在 iPhone 上打开 Path，进入【设置】→【数据管理】→【备份与恢复】→【导入数据】。",
+  completeDownloadBody:
+    "导入数据库已自动下载。在 iPhone 上打开 Path，进入【设置】→【数据管理】→【备份与恢复】→【导入数据】。",
   savedStatus: "已保存至磁盘",
   downloadAgainLabel: "再次下载",
   chooseAnotherLabel: "选择其他备份",
@@ -116,7 +118,7 @@ const zhHansTranslations: TranslationStrings = {
   statsPois: "个地点",
   handoffTitle: "如何导入至 iPhone 上的 Path",
   handoffStep1: "通过隔空投送（AirDrop）或存储至 iCloud 云盘将 .db 文件发送至 iPhone。",
-  handoffStep2: "在 iPhone 上打开 Path，进入【设置】→【数据管理】→【导入数据】。",
+  handoffStep2: "在 iPhone 上打开 Path，进入【设置】→【数据管理】→【备份与恢复】→【导入数据】。",
   handoffStep3: "选取该数据库文件，即可开始导入你的历史数据。",
   rangeReplaceNotice:
     "导入会替换 Path 在 iPhone 上记录的 {range} 这段时间线。如果你在这段时间也用 Path 记录过，请先在 Path 中导出备份。",
@@ -141,8 +143,9 @@ const zhHantTranslations: TranslationStrings = {
   completeStep: "第 3 步，共 3 步",
   completeTitle: "匯入檔案已準備就緒",
   completeSavedBody:
-    "匯入資料庫已直接儲存在所選資料夾中。在 iPhone 上打開 Path，前往【設定】→【資料管理】→【匯入資料】。",
-  completeDownloadBody: "匯入資料庫已自動下載。在 iPhone 上打開 Path，前往【設定】→【資料管理】→【匯入資料】。",
+    "匯入資料庫已直接儲存在所選資料夾中。在 iPhone 上打開 Path，前往【設定】→【資料管理】→【備份與還原】→【匯入資料】。",
+  completeDownloadBody:
+    "匯入資料庫已自動下載。在 iPhone 上打開 Path，前往【設定】→【資料管理】→【備份與還原】→【匯入資料】。",
   savedStatus: "已儲存至磁碟",
   downloadAgainLabel: "再次下載",
   chooseAnotherLabel: "選取其他備份",
@@ -158,7 +161,7 @@ const zhHantTranslations: TranslationStrings = {
   statsPois: "個地點",
   handoffTitle: "如何匯入至 iPhone 上的 Path",
   handoffStep1: "透過隔空投送（AirDrop）或儲存至 iCloud 雲碟將 .db 檔案傳送至 iPhone。",
-  handoffStep2: "在 iPhone 上開啟 Path，進入【設定】→【資料管理】→【匯入資料】。",
+  handoffStep2: "在 iPhone 上開啟 Path，進入【設定】→【資料管理】→【備份與還原】→【匯入資料】。",
   handoffStep3: "選取該資料庫檔案，即可開始匯入你的歷史資料。",
   rangeReplaceNotice:
     "匯入會取代 Path 在 iPhone 上記錄的 {range} 這段時間軸。如果你在這段時間也用 Path 記錄過，請先在 Path 中匯出備份。",
@@ -183,9 +186,9 @@ const jaTranslations: TranslationStrings = {
   completeStep: "ステップ 3 / 3",
   completeTitle: "インポートファイルの準備が完了しました",
   completeSavedBody:
-    "変換されたデータベースを選択したフォルダに保存しました。iPhoneでPathを開き、【設定】→【データ管理】→【データを読み込む】からインポートしてください。",
+    "変換されたデータベースを選択したフォルダに保存しました。iPhoneでPathを開き、【設定】→【データ管理】→【バックアップと復元】→【データを読み込む】からインポートしてください。",
   completeDownloadBody:
-    "データベースが自動的にダウンロードされました。iPhoneでPathを開き、【設定】→【データ管理】→【データを読み込む】からインポートしてください。",
+    "データベースが自動的にダウンロードされました。iPhoneでPathを開き、【設定】→【データ管理】→【バックアップと復元】→【データを読み込む】からインポートしてください。",
   savedStatus: "ディスクに保存完了",
   downloadAgainLabel: "もう一度ダウンロード",
   chooseAnotherLabel: "別のバックアップを選択",
@@ -201,7 +204,7 @@ const jaTranslations: TranslationStrings = {
   statsPois: "箇所のスポット",
   handoffTitle: "iPhoneのPathへインポートする手順",
   handoffStep1: ".dbファイルをAirDropまたはiCloud DriveでiPhoneに転送します。",
-  handoffStep2: "iPhoneでPathを開き、【設定】→【データ管理】→【データを読み込む】へ進みます。",
+  handoffStep2: "iPhoneでPathを開き、【設定】→【データ管理】→【バックアップと復元】→【データを読み込む】へ進みます。",
   handoffStep3: "該当のデータベースファイルを選択して、データのインポートを開始します。",
   rangeReplaceNotice:
     "インポートすると、iPhone の Path に記録された {range} のタイムラインが置き換えられます。この期間に Path も使用していた場合は、先に Path でバックアップを書き出してください。",
@@ -226,9 +229,9 @@ const koTranslations: TranslationStrings = {
   completeStep: "3단계 중 3단계",
   completeTitle: "가져오기 파일 준비 완료",
   completeSavedBody:
-    "변환된 데이터베이스가 선택한 폴더에 저장되었습니다. iPhone에서 Path 앱을 열고 [설정] → [데이터 관리] → [데이터 가져오기]로 이동하세요.",
+    "변환된 데이터베이스가 선택한 폴더에 저장되었습니다. iPhone에서 Path 앱을 열고 [설정] → [데이터 관리] → [백업 및 복원] → [데이터 가져오기]로 이동하세요.",
   completeDownloadBody:
-    "변환된 데이터베이스가 자동으로 다운로드되었습니다. iPhone에서 Path 앱을 열고 [설정] → [데이터 관리] → [데이터 가져오기]로 이동하세요.",
+    "변환된 데이터베이스가 자동으로 다운로드되었습니다. iPhone에서 Path 앱을 열고 [설정] → [데이터 관리] → [백업 및 복원] → [데이터 가져오기]로 이동하세요.",
   savedStatus: "디스크에 저장됨",
   downloadAgainLabel: "다시 다운로드",
   chooseAnotherLabel: "다른 백업 선택",
@@ -244,7 +247,7 @@ const koTranslations: TranslationStrings = {
   statsPois: "개 장소",
   handoffTitle: "iPhone Path 앱으로 가져오는 방법",
   handoffStep1: "AirDrop 또는 iCloud Drive를 통해 .db 파일을 iPhone으로 전송합니다.",
-  handoffStep2: "iPhone에서 Path 앱을 열고 [설정] → [데이터 관리] → [데이터 가져오기]로 이동합니다.",
+  handoffStep2: "iPhone에서 Path 앱을 열고 [설정] → [데이터 관리] → [백업 및 복원] → [데이터 가져오기]로 이동합니다.",
   handoffStep3: "해당 데이터베이스 파일을 선택하여 데이터 가져오기를 시작합니다.",
   rangeReplaceNotice:
     "가져오기를 하면 iPhone의 Path에 기록된 {range} 기간의 타임라인이 대체됩니다. 이 기간에 Path도 사용했다면 먼저 Path에서 백업을 내보내세요.",
@@ -269,9 +272,9 @@ const deTranslations: TranslationStrings = {
   completeStep: "Schritt 3 von 3",
   completeTitle: "Import-Datei bereit",
   completeSavedBody:
-    "Ihre Datenbank wurde im ausgewählten Ordner gespeichert. Öffnen Sie Path auf dem iPhone und gehen Sie zu Einstellungen → Datenverwaltung → Daten importieren.",
+    "Ihre Datenbank wurde im ausgewählten Ordner gespeichert. Öffnen Sie Path auf dem iPhone und gehen Sie zu Einstellungen → Datenverwaltung → Sichern und Wiederherstellen → Daten importieren.",
   completeDownloadBody:
-    "Ihre Datenbank wurde automatisch heruntergeladen. Öffnen Sie Path auf dem iPhone und gehen Sie zu Einstellungen → Datenverwaltung → Daten importieren.",
+    "Ihre Datenbank wurde automatisch heruntergeladen. Öffnen Sie Path auf dem iPhone und gehen Sie zu Einstellungen → Datenverwaltung → Sichern und Wiederherstellen → Daten importieren.",
   savedStatus: "Auf Festplatte gespeichert",
   downloadAgainLabel: "Erneut herunterladen",
   chooseAnotherLabel: "Anderes Backup wählen",
@@ -287,7 +290,8 @@ const deTranslations: TranslationStrings = {
   statsPois: "Orte",
   handoffTitle: "So importieren Sie in Path auf dem iPhone",
   handoffStep1: "Übertragen Sie die .db-Datei via AirDrop oder iCloud Drive auf Ihr iPhone.",
-  handoffStep2: "Öffnen Sie Path auf dem iPhone und gehen Sie zu Einstellungen → Datenverwaltung → Daten importieren.",
+  handoffStep2:
+    "Öffnen Sie Path auf dem iPhone und gehen Sie zu Einstellungen → Datenverwaltung → Sichern und Wiederherstellen → Daten importieren.",
   handoffStep3: "Wählen Sie die Datenbankdatei aus, um den Datenimport zu starten.",
   rangeReplaceNotice:
     "Der Import ersetzt die Zeitleiste, die Path auf Ihrem iPhone für {range} aufgezeichnet hat. Wenn Sie Path in diesem Zeitraum genutzt haben, exportieren Sie zuerst ein Backup in Path.",
@@ -312,9 +316,9 @@ const frTranslations: TranslationStrings = {
   completeStep: "Étape 3 sur 3",
   completeTitle: "Fichier d'import prêt",
   completeSavedBody:
-    "Votre base de données a été enregistrée dans le dossier choisi. Ouvrez Path sur iPhone et accédez à Réglages → Gestion des données → Importer des données.",
+    "Votre base de données a été enregistrée dans le dossier choisi. Ouvrez Path sur iPhone et accédez à Réglages → Gestion des données → Sauvegarde et restauration → Importer des données.",
   completeDownloadBody:
-    "Votre base de données a été téléchargée automatiquement. Ouvrez Path sur iPhone et accédez à Réglages → Gestion des données → Importer des données.",
+    "Votre base de données a été téléchargée automatiquement. Ouvrez Path sur iPhone et accédez à Réglages → Gestion des données → Sauvegarde et restauration → Importer des données.",
   savedStatus: "Enregistré sur le disque",
   downloadAgainLabel: "Télécharger à nouveau",
   chooseAnotherLabel: "Choisir une autre sauvegarde",
@@ -330,7 +334,8 @@ const frTranslations: TranslationStrings = {
   statsPois: "lieux",
   handoffTitle: "Comment importer dans Path sur iPhone",
   handoffStep1: "Transférez le fichier .db sur votre iPhone via AirDrop ou iCloud Drive.",
-  handoffStep2: "Ouvrez Path sur iPhone, puis allez dans Réglages → Gestion des données → Importer des données.",
+  handoffStep2:
+    "Ouvrez Path sur iPhone, puis allez dans Réglages → Gestion des données → Sauvegarde et restauration → Importer des données.",
   handoffStep3: "Sélectionnez le fichier de base de données pour lancer l'importation.",
   rangeReplaceNotice:
     "L'importation remplace la chronologie enregistrée par Path sur votre iPhone pour {range}. Si vous avez utilisé Path pendant cette période, exportez d'abord une sauvegarde dans Path.",
@@ -355,9 +360,9 @@ const esTranslations: TranslationStrings = {
   completeStep: "Paso 3 de 3",
   completeTitle: "Archivo listo para importar",
   completeSavedBody:
-    "Tu base de datos se guardó en la carpeta seleccionada. Abre Path en tu iPhone y ve a Ajustes → Gestión de datos → Importar datos.",
+    "Tu base de datos se guardó en la carpeta seleccionada. Abre Path en tu iPhone y ve a Ajustes → Gestión de datos → Copia de seguridad y restauración → Importar datos.",
   completeDownloadBody:
-    "Tu base de datos se descargó automáticamente. Abre Path en tu iPhone y ve a Ajustes → Gestión de datos → Importar datos.",
+    "Tu base de datos se descargó automáticamente. Abre Path en tu iPhone y ve a Ajustes → Gestión de datos → Copia de seguridad y restauración → Importar datos.",
   savedStatus: "Guardado en disco",
   downloadAgainLabel: "Descargar de nuevo",
   chooseAnotherLabel: "Elegir otra copia",
@@ -373,7 +378,8 @@ const esTranslations: TranslationStrings = {
   statsPois: "lugares",
   handoffTitle: "Cómo importar en Path en tu iPhone",
   handoffStep1: "Transfiere el archivo .db a tu iPhone mediante AirDrop o iCloud Drive.",
-  handoffStep2: "Abre Path en tu iPhone y ve a Ajustes → Gestión de datos → Importar datos.",
+  handoffStep2:
+    "Abre Path en tu iPhone y ve a Ajustes → Gestión de datos → Copia de seguridad y restauración → Importar datos.",
   handoffStep3: "Selecciona el archivo de base de datos para comenzar a importar.",
   rangeReplaceNotice:
     "La importación reemplaza la cronología que Path registró en tu iPhone para {range}. Si usaste Path durante estas fechas, exporta primero una copia de seguridad en Path.",
@@ -399,9 +405,9 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     cancelLabel: "Cancelar conversão",
     completeTitle: "Arquivo de importação pronto",
     completeSavedBody:
-      "Seu banco de dados de importação foi salvo na pasta selecionada. Abra o Path no iPhone e vá em Ajustes → Gerenciamento de Dados → Importar Dados.",
+      "Seu banco de dados de importação foi salvo na pasta selecionada. Abra o Path no iPhone e vá em Ajustes → Gerenciamento de Dados → Backup e Restauração → Importar Dados.",
     completeDownloadBody:
-      "Seu banco de dados de importação foi baixado automaticamente. Abra o Path no iPhone e vá em Ajustes → Gerenciamento de Dados → Importar Dados.",
+      "Seu banco de dados de importação foi baixado automaticamente. Abra o Path no iPhone e vá em Ajustes → Gerenciamento de Dados → Backup e Restauração → Importar Dados.",
     savedStatus: "Salvo no disco",
     downloadAgainLabel: "Baixar novamente",
     chooseAnotherLabel: "Escolher outro backup",
@@ -412,7 +418,8 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     statsPois: "locais",
     handoffTitle: "Como importar no Path no iPhone",
     handoffStep1: "Envie o arquivo .db para seu iPhone via AirDrop ou iCloud Drive.",
-    handoffStep2: "Abra o Path no iPhone e acesse Ajustes → Gerenciamento de Dados → Importar Dados.",
+    handoffStep2:
+      "Abra o Path no iPhone e acesse Ajustes → Gerenciamento de Dados → Backup e Restauração → Importar Dados.",
     handoffStep3: "Selecione o arquivo do banco de dados para iniciar a importação.",
     rangeReplaceNotice:
       "A importação substitui a linha do tempo que o Path registrou no seu iPhone para {range}. Se você usou o Path nessas datas, exporte antes um backup no Path.",
@@ -430,9 +437,9 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     cancelLabel: "Annulla conversione",
     completeTitle: "File pronto per l'importazione",
     completeSavedBody:
-      "Il database di importazione è stato salvato nella cartella selezionata. Apri Path su iPhone e vai su Impostazioni → Gestione dati → Importa dati.",
+      "Il database di importazione è stato salvato nella cartella selezionata. Apri Path su iPhone e vai su Impostazioni → Gestione dati → Backup e ripristino → Importa dati.",
     completeDownloadBody:
-      "Il database di importazione è stato scaricato automaticamente. Apri Path su iPhone e vai su Impostazioni → Gestione dati → Importa dati.",
+      "Il database di importazione è stato scaricato automaticamente. Apri Path su iPhone e vai su Impostazioni → Gestione dati → Backup e ripristino → Importa dati.",
     savedStatus: "Salvato su disco",
     downloadAgainLabel: "Scarica di nuovo",
     chooseAnotherLabel: "Scegli un altro backup",
@@ -443,7 +450,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     statsPois: "luoghi",
     handoffTitle: "Come importare in Path su iPhone",
     handoffStep1: "Trasferisci il file .db sul tuo iPhone tramite AirDrop o iCloud Drive.",
-    handoffStep2: "Apri Path su iPhone, vai in Impostazioni → Gestione dati → Importa dati.",
+    handoffStep2: "Apri Path su iPhone, vai in Impostazioni → Gestione dati → Backup e ripristino → Importa dati.",
     handoffStep3: "Seleziona il file del database per avviare l'importazione.",
     rangeReplaceNotice:
       "L'importazione sostituisce la cronologia registrata da Path sul tuo iPhone per {range}. Se hai usato Path in queste date, esporta prima un backup in Path.",
@@ -461,9 +468,9 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     cancelLabel: "Conversie annuleren",
     completeTitle: "Importbestand gereed",
     completeSavedBody:
-      "Je importdatabase is opgeslagen in de geselecteerde map. Open Path op je iPhone en ga naar Instellingen → Gegevensbeheer → Gegevens importeren.",
+      "Je importdatabase is opgeslagen in de geselecteerde map. Open Path op je iPhone en ga naar Instellingen → Gegevensbeheer → Back-up en herstel → Importeer gegevens.",
     completeDownloadBody:
-      "Je importdatabase is automatisch gedownload. Open Path op je iPhone en ga naar Instellingen → Gegevensbeheer → Gegevens importeren.",
+      "Je importdatabase is automatisch gedownload. Open Path op je iPhone en ga naar Instellingen → Gegevensbeheer → Back-up en herstel → Importeer gegevens.",
     savedStatus: "Opgeslagen op schijf",
     downloadAgainLabel: "Opnieuw downloaden",
     chooseAnotherLabel: "Kies andere backup",
@@ -474,7 +481,8 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     statsPois: "plekken",
     handoffTitle: "Zo importeer je in Path op de iPhone",
     handoffStep1: "Stuur het .db-bestand naar je iPhone via AirDrop of iCloud Drive.",
-    handoffStep2: "Open Path op je iPhone en ga naar Instellingen → Gegevensbeheer → Gegevens importeren.",
+    handoffStep2:
+      "Open Path op je iPhone en ga naar Instellingen → Gegevensbeheer → Back-up en herstel → Importeer gegevens.",
     handoffStep3: "Selecteer het databasebestand om de import te starten.",
     rangeReplaceNotice:
       "Importeren vervangt de tijdlijn die Path op je iPhone heeft vastgelegd voor {range}. Heb je Path in deze periode gebruikt, exporteer dan eerst een back-up in Path.",
@@ -486,12 +494,13 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "Vælg backup-mappe",
     selectZipLabel: "eller vælg .zip-arkiv",
     completeSavedBody:
-      "Din importdatabase blev gemt i den valgte mappe. Åbn Path på din iPhone, og gå til Indstillinger → Datastyring → Importer data.",
+      "Din importdatabase blev gemt i den valgte mappe. Åbn Path på din iPhone, og gå til Indstillinger → Datahåndtering → Sikkerhedskopiering og gendannelse → Importer data.",
     completeDownloadBody:
-      "Din importdatabase blev downloadet automatisk. Åbn Path på din iPhone, og gå til Indstillinger → Datastyring → Importer data.",
+      "Din importdatabase blev downloadet automatisk. Åbn Path på din iPhone, og gå til Indstillinger → Datahåndtering → Sikkerhedskopiering og gendannelse → Importer data.",
     handoffTitle: "Sådan importerer du til Path på iPhone",
     handoffStep1: "Overfør .db-filen til din iPhone via AirDrop eller iCloud Drive.",
-    handoffStep2: "Åbn Path på din iPhone, og gå til Indstillinger → Datastyring → Importer data.",
+    handoffStep2:
+      "Åbn Path på din iPhone, og gå til Indstillinger → Datahåndtering → Sikkerhedskopiering og gendannelse → Importer data.",
     handoffStep3: "Vælg databasefilen for at starte importen.",
     rangeReplaceNotice:
       "Importen erstatter den tidslinje, Path har registreret på din iPhone for {range}. Hvis du brugte Path i denne periode, skal du først eksportere en sikkerhedskopi i Path.",
@@ -503,12 +512,13 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "Valitse varmuuskopiokansio",
     selectZipLabel: "tai valitse .zip-arkisto",
     completeSavedBody:
-      "Tuontitietokanta tallennettiin valittuun kansioon. Avaa Path iPhonessa ja siirry kohtaan Asetukset → Tiedonhallinta → Tuo tiedot.",
+      "Tuontitietokanta tallennettiin valittuun kansioon. Avaa Path iPhonessa ja siirry kohtaan Asetukset → Tiedonhallinta → Varmuuskopiointi ja palautus → Tuo tiedot.",
     completeDownloadBody:
-      "Tuontitietokanta ladattiin automaattisesti. Avaa Path iPhonessa ja siirry kohtaan Asetukset → Tiedonhallinta → Tuo tiedot.",
+      "Tuontitietokanta ladattiin automaattisesti. Avaa Path iPhonessa ja siirry kohtaan Asetukset → Tiedonhallinta → Varmuuskopiointi ja palautus → Tuo tiedot.",
     handoffTitle: "Näin tuot tiedot Path-sovellukseen iPhonessa",
     handoffStep1: "Siirrä .db-tiedosto iPhoneesi AirDropin tai iCloud Driven kautta.",
-    handoffStep2: "Avaa Path iPhonessasi ja siirry kohtaan Asetukset → Tiedonhallinta → Tuo tiedot.",
+    handoffStep2:
+      "Avaa Path iPhonessasi ja siirry kohtaan Asetukset → Tiedonhallinta → Varmuuskopiointi ja palautus → Tuo tiedot.",
     handoffStep3: "Valitse tietokantatiedosto aloittaaksesi tuonnin.",
     rangeReplaceNotice:
       "Tuonti korvaa aikajanan, jonka Path on tallentanut iPhoneesi ajalta {range}. Jos käytit Pathia tänä aikana, vie ensin varmuuskopio Pathista.",
@@ -520,12 +530,13 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "Välj backupmapp",
     selectZipLabel: "eller välj .zip-arkiv",
     completeSavedBody:
-      "Din importdatabas sparades i den valda mappen. Öppna Path på din iPhone och gå till Inställningar → Datahantering → Importera data.",
+      "Din importdatabas sparades i den valda mappen. Öppna Path på din iPhone och gå till Inställningar → Datahantering → Säkerhetskopiera och återställ → Importera data.",
     completeDownloadBody:
-      "Din importdatabas laddades ned automatiskt. Öppna Path på din iPhone och gå till Inställningar → Datahantering → Importera data.",
+      "Din importdatabas laddades ned automatiskt. Öppna Path på din iPhone och gå till Inställningar → Datahantering → Säkerhetskopiera och återställ → Importera data.",
     handoffTitle: "Så här importerar du till Path på iPhone",
     handoffStep1: "Överför .db-filen till din iPhone via AirDrop eller iCloud Drive.",
-    handoffStep2: "Öppna Path på din iPhone och gå till Inställningar → Datahantering → Importera data.",
+    handoffStep2:
+      "Öppna Path på din iPhone och gå till Inställningar → Datahantering → Säkerhetskopiera och återställ → Importera data.",
     handoffStep3: "Välj databasfilen för att starta importen.",
     rangeReplaceNotice:
       "Importen ersätter tidslinjen som Path har registrerat på din iPhone för {range}. Om du använde Path under dessa datum, exportera först en säkerhetskopia i Path.",
@@ -537,12 +548,13 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "Wybierz folder kopii zapasowej",
     selectZipLabel: "lub wybierz archiwum .zip",
     completeSavedBody:
-      "Baza danych importu została zapisana w wybranym folderze. Otwórz Path na iPhonie i przejdź do Ustawienia → Zarządzanie danymi → Importuj dane.",
+      "Baza danych importu została zapisana w wybranym folderze. Otwórz Path na iPhonie i przejdź do Ustawienia → Zarządzanie danymi → Kopia zapasowa i przywracanie → Importuj dane.",
     completeDownloadBody:
-      "Baza danych importu została pobrana automatycznie. Otwórz Path na iPhonie i przejdź do Ustawienia → Zarządzanie danymi → Importuj dane.",
+      "Baza danych importu została pobrana automatycznie. Otwórz Path na iPhonie i przejdź do Ustawienia → Zarządzanie danymi → Kopia zapasowa i przywracanie → Importuj dane.",
     handoffTitle: "Jak zaimportować dane do Path na iPhonie",
     handoffStep1: "Prześlij plik .db na swojego iPhone'a przez AirDrop lub iCloud Drive.",
-    handoffStep2: "Otwórz Path na iPhonie i przejdź do Ustawienia → Zarządzanie danymi → Importuj dane.",
+    handoffStep2:
+      "Otwórz Path na iPhonie i przejdź do Ustawienia → Zarządzanie danymi → Kopia zapasowa i przywracanie → Importuj dane.",
     handoffStep3: "Wybierz plik bazy danych, aby rozpocząć import.",
     rangeReplaceNotice:
       "Import zastępuje oś czasu zapisaną przez Path na iPhonie w okresie {range}. Jeśli w tym czasie używano Path, najpierw wyeksportuj kopię zapasową w Path.",
@@ -554,12 +566,13 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "Вибрати папку резервної копії",
     selectZipLabel: "або вибрати .zip архів",
     completeSavedBody:
-      "Базу даних імпорту збережено у вибраній папці. Відкрийте Path на iPhone і перейдіть у Параметри → Керування даними → Імпортувати дані.",
+      "Базу даних імпорту збережено у вибраній папці. Відкрийте Path на iPhone і перейдіть у Параметри → Керування даними → Резервне копіювання та відновлення → Імпортувати дані.",
     completeDownloadBody:
-      "Базу даних імпорту завантажено автоматично. Відкрийте Path на iPhone і перейдіть у Параметри → Керування даними → Імпортувати дані.",
+      "Базу даних імпорту завантажено автоматично. Відкрийте Path на iPhone і перейдіть у Параметри → Керування даними → Резервне копіювання та відновлення → Імпортувати дані.",
     handoffTitle: "Як імпортувати в Path на iPhone",
     handoffStep1: "Передайте файл .db на свій iPhone через AirDrop або iCloud Drive.",
-    handoffStep2: "Відкрийте Path на своєму iPhone і перейдіть у Параметри → Керування даними → Імпортувати дані.",
+    handoffStep2:
+      "Відкрийте Path на своєму iPhone і перейдіть у Параметри → Керування даними → Резервне копіювання та відновлення → Імпортувати дані.",
     handoffStep3: "Виберіть файл бази даних, щоб розпочати імпорт.",
     rangeReplaceNotice:
       "Імпорт замінить хронологію, яку Path записав на вашому iPhone за {range}. Якщо ви користувалися Path у цей період, спершу експортуйте резервну копію в Path.",
@@ -571,12 +584,13 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "Pilih folder cadangan",
     selectZipLabel: "atau pilih arsip .zip",
     completeSavedBody:
-      "Database impor Anda telah disimpan di folder yang dipilih. Buka Path di iPhone dan buka Pengaturan → Manajemen Data → Impor Data.",
+      "Database impor Anda telah disimpan di folder yang dipilih. Buka Path di iPhone dan buka Pengaturan → Manajemen Data → Cadangkan & Pulihkan → Impor Data.",
     completeDownloadBody:
-      "Database impor Anda telah diunduh secara otomatis. Buka Path di iPhone dan buka Pengaturan → Manajemen Data → Impor Data.",
+      "Database impor Anda telah diunduh secara otomatis. Buka Path di iPhone dan buka Pengaturan → Manajemen Data → Cadangkan & Pulihkan → Impor Data.",
     handoffTitle: "Cara mengimpor ke Path di iPhone",
     handoffStep1: "Transfer file .db ke iPhone Anda melalui AirDrop atau iCloud Drive.",
-    handoffStep2: "Buka Path di iPhone Anda, lalu buka Pengaturan → Manajemen Data → Impor Data.",
+    handoffStep2:
+      "Buka Path di iPhone Anda, lalu buka Pengaturan → Manajemen Data → Cadangkan & Pulihkan → Impor Data.",
     handoffStep3: "Pilih file database untuk memulai proses impor.",
     rangeReplaceNotice:
       "Impor akan menggantikan linimasa yang direkam Path di iPhone Anda untuk {range}. Jika Anda menggunakan Path pada tanggal tersebut, ekspor cadangan di Path terlebih dahulu.",
@@ -588,12 +602,12 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "เลือกโฟลเดอร์สำรองข้อมูล",
     selectZipLabel: "หรือเลือกไฟล์ .zip",
     completeSavedBody:
-      "ฐานข้อมูลการนำเข้าของคุณได้รับการบันทึกในโฟลเดอร์ที่เลือกแล้ว เปิด Path บน iPhone ของคุณ แล้วไปที่ การตั้งค่า → การจัดการข้อมูล → นำเข้าข้อมูล",
+      "ฐานข้อมูลการนำเข้าของคุณได้รับการบันทึกในโฟลเดอร์ที่เลือกแล้ว เปิด Path บน iPhone ของคุณ แล้วไปที่ การตั้งค่า → การจัดการข้อมูล → สำรองข้อมูลและกู้คืน → นำเข้าข้อมูล",
     completeDownloadBody:
-      "ฐานข้อมูลการนำเข้าของคุณได้รับการดาวน์โหลดโดยอัตโนมัติแล้ว เปิด Path บน iPhone ของคุณ แล้วไปที่ การตั้งค่า → การจัดการข้อมูล → นำเข้าข้อมูล",
+      "ฐานข้อมูลการนำเข้าของคุณได้รับการดาวน์โหลดโดยอัตโนมัติแล้ว เปิด Path บน iPhone ของคุณ แล้วไปที่ การตั้งค่า → การจัดการข้อมูล → สำรองข้อมูลและกู้คืน → นำเข้าข้อมูล",
     handoffTitle: "วิธีนำเข้าข้อมูลไปยัง Path บน iPhone",
     handoffStep1: "ถ่ายโอนไฟล์ .db ไปยัง iPhone ของคุณผ่าน AirDrop หรือ iCloud Drive",
-    handoffStep2: "เปิด Path บน iPhone ของคุณ แล้วไปที่ การตั้งค่า → การจัดการข้อมูล → นำเข้าข้อมูล",
+    handoffStep2: "เปิด Path บน iPhone ของคุณ แล้วไปที่ การตั้งค่า → การจัดการข้อมูล → สำรองข้อมูลและกู้คืน → นำเข้าข้อมูล",
     handoffStep3: "เลือกไฟล์ฐานข้อมูลเพื่อเริ่มนำเข้าข้อมูล",
     rangeReplaceNotice:
       "การนำเข้าจะแทนที่ไทม์ไลน์ที่ Path บันทึกไว้ใน iPhone ของคุณในช่วง {range} หากคุณใช้ Path ในช่วงวันที่ดังกล่าว โปรดส่งออกข้อมูลสำรองใน Path ก่อน",
@@ -605,12 +619,13 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
     selectFolderLabel: "Chọn thư mục sao lưu",
     selectZipLabel: "hoặc chọn tệp .zip",
     completeSavedBody:
-      "Cơ sở dữ liệu nhập của bạn đã được lưu trong thư mục đã chọn. Mở Path trên iPhone và vào Cài đặt → Quản lý dữ liệu → Nhập dữ liệu.",
+      "Cơ sở dữ liệu nhập của bạn đã được lưu trong thư mục đã chọn. Mở Path trên iPhone và vào Cài đặt → Quản lý dữ liệu → Sao lưu & khôi phục → Nhập dữ liệu.",
     completeDownloadBody:
-      "Cơ sở dữ liệu nhập của bạn đã được tải xuống tự động. Mở Path trên iPhone và vào Cài đặt → Quản lý dữ liệu → Nhập dữ liệu.",
+      "Cơ sở dữ liệu nhập của bạn đã được tải xuống tự động. Mở Path trên iPhone và vào Cài đặt → Quản lý dữ liệu → Sao lưu & khôi phục → Nhập dữ liệu.",
     handoffTitle: "Cách nhập vào Path trên iPhone",
     handoffStep1: "Chuyển tệp .db sang iPhone của bạn qua AirDrop hoặc iCloud Drive.",
-    handoffStep2: "Mở Path trên iPhone của bạn, sau đó vào Cài đặt → Quản lý dữ liệu → Nhập dữ liệu.",
+    handoffStep2:
+      "Mở Path trên iPhone của bạn, sau đó vào Cài đặt → Quản lý dữ liệu → Sao lưu & khôi phục → Nhập dữ liệu.",
     handoffStep3: "Chọn tệp cơ sở dữ liệu để bắt đầu nhập dữ liệu.",
     rangeReplaceNotice:
       "Việc nhập sẽ thay thế dòng thời gian mà Path đã ghi trên iPhone của bạn trong khoảng {range}. Nếu bạn đã dùng Path trong những ngày này, hãy xuất bản sao lưu trong Path trước.",
