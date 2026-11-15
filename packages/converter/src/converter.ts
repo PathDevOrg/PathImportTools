@@ -3654,7 +3654,7 @@ function makeMotionActivityRow(
     is_stationary: key === "stationary" ? 1 : 0,
     is_walking: key === "walking" || key === "walk" ? 1 : 0,
     is_running: key === "running" || key === "run" ? 1 : 0,
-    is_automotive: key === "car" || key === "automotive" ? 1 : 0,
+    is_automotive: key === "car" || key === "taxi" || key === "automotive" ? 1 : 0,
     is_cycling: key === "cycling" || key === "bicycle" ? 1 : 0,
     is_on_foot: key === "walking" || key === "walk" || key === "running" || key === "run" ? 1 : 0,
     is_unknown: key === "unknown" ? 1 : 0,

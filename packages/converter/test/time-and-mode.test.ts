@@ -44,7 +44,7 @@ describe("mapActivityType", () => {
     expect(mapActivityType("automotive")).toBe("car");
   });
 
-  test("maps an Arc taxi activity to car", () => {
-    expect(mapActivityType("taxi")).toBe("car");
+  test("maps an Arc taxi activity to taxi", () => {
+    expect(mapActivityType("taxi")).toBe("taxi");
   });
 });

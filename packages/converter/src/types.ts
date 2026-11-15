@@ -3,6 +3,7 @@ export type MoveMode =
   | "run"
   | "bicycle"
   | "car"
+  | "taxi"
   | "bus"
   | "train"
   | "metro"
