@@ -32,13 +32,24 @@ export const timezoneAnchorSpacingS = 21_600;
 export const maximumTimezoneBracketS = 129_600;
 export const maximumTimezoneNearestS = 21_600;
 
-export const sourceOrder: SourceType[] = ["arc-export", "arc-backup", "moves-export"];
+export const sourceOrder: SourceType[] = [
+  "arc-export",
+  "arc-backup",
+  "moves-export",
+  "google-takeout-records",
+  "google-takeout-semantic",
+  "google-android-timeline",
+  "google-ios-timeline",
+];
 
 export const provider = {
   arcImport: "arc_import",
   arcBackup: "arc_backup",
   arcReconstruction: "arc_reconstruction",
   movesExport: "moves_export",
+  googleTimeline: "google_timeline",
+  googleTakeout: "google_takeout",
+  googleReconstruction: "google_reconstruction",
 } as const;
 
 export const timelineNote = {

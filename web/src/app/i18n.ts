@@ -66,8 +66,8 @@ export type TranslationStrings = Record<keyof typeof productCopy, string> & {
 
 const enTranslations: TranslationStrings = {
   ...productCopy,
-  selectZipLabel: "or select a .zip archive",
-  dropZonePrompt: "Drop backup folder or .zip here",
+  selectZipLabel: "or select a .zip or .json file",
+  dropZonePrompt: "Drop backup folder, .zip, or .json here",
   statsSummary: "Timeline summary",
   statsDays: "days",
   statsStays: "stays",
@@ -86,11 +86,11 @@ const zhHansTranslations: TranslationStrings = {
   githubRepoLabel: "在 GitHub 查看源码",
   githubRepoHref: productCopy.githubRepoHref,
   navHomeLabel: "Path Import 首页",
-  heroTitle: "在本地转换 Arc 与 Moves 备份",
-  heroBody: "选择备份文件夹或 ZIP 压缩包。Path Import 完全在本地生成数据库文件。",
+  heroTitle: "在本地转换 Google 时间轴、Arc 与 Moves 备份",
+  heroBody: "选择备份文件夹、ZIP 压缩包或 JSON 文件。Path Import 完全在本地生成数据库文件。",
   selectFolderLabel: "选择备份文件夹",
-  selectZipLabel: "或选择 .zip 压缩包",
-  dropZonePrompt: "将备份文件夹或 .zip 拖拽至此处",
+  selectZipLabel: "或选择 .zip / .json 文件",
+  dropZonePrompt: "将备份文件夹、.zip 或 .json 拖拽至此处",
   workingStep: "第 2 步，共 3 步",
   workingTitle: "正在转换数据",
   workingBody: "Path Import 正在解析文件、消除时序重叠并准备数据库。",
@@ -107,7 +107,7 @@ const zhHansTranslations: TranslationStrings = {
   downloadAgainLabel: "再次下载",
   chooseAnotherLabel: "选择其他备份",
   errorTitle: "未能识别该备份内容",
-  errorFallback: "请选取包含 Arc Export、Arc Previous Backups 或 Moves 数据的文件夹或 ZIP 压缩包。",
+  errorFallback: "请选取包含 Google 时间轴（JSON/ZIP）、Arc Export、Arc Previous Backups 或 Moves 数据的文件或文件夹。",
   errorUnknownTitle: "发生错误",
   privacyStatement:
     "Path Import 为纯离线运行设计：您选取的所有文件均在当前设备本地读取与转换，绝不进行任何数据上传。页面加载完成后，您可以断开网络继续使用。",
@@ -129,11 +129,11 @@ const zhHantTranslations: TranslationStrings = {
   githubRepoLabel: "在 GitHub 檢視原始碼",
   githubRepoHref: productCopy.githubRepoHref,
   navHomeLabel: "Path Import 首頁",
-  heroTitle: "在本地轉換 Arc 與 Moves 備份",
-  heroBody: "選取備份資料夾或 ZIP 壓縮檔。Path Import 完全在本地產生資料庫檔案。",
+  heroTitle: "在本機轉換 Google 時間軸、Arc 與 Moves 備份",
+  heroBody: "選取備份資料夾、ZIP 壓縮檔或 JSON 檔案。Path Import 完全在本機產生資料庫檔案。",
   selectFolderLabel: "選取備份資料夾",
-  selectZipLabel: "或選取 .zip 壓縮檔",
-  dropZonePrompt: "將備份資料夾或 .zip 拖放至此處",
+  selectZipLabel: "或選取 .zip / .json 檔案",
+  dropZonePrompt: "將備份資料夾、.zip 或 .json 拖放至此處",
   workingStep: "第 2 步，共 3 步",
   workingTitle: "正在轉換資料",
   workingBody: "Path Import 正在解析檔案、消除時序重疊並準備資料庫。",
@@ -150,7 +150,7 @@ const zhHantTranslations: TranslationStrings = {
   downloadAgainLabel: "再次下載",
   chooseAnotherLabel: "選取其他備份",
   errorTitle: "未能識別該備份內容",
-  errorFallback: "請選取包含 Arc Export、Arc Previous Backups 或 Moves 資料的資料夾或 ZIP 壓縮檔。",
+  errorFallback: "請選取包含 Google 時間軸（JSON/ZIP）、Arc Export、Arc Previous Backups 或 Moves 資料的檔案或資料夾。",
   errorUnknownTitle: "發生錯誤",
   privacyStatement:
     "Path Import 為純離線運作設計：您選取的所有檔案均在目前裝置本機讀取與轉換，絕無任何資料上傳。頁面載入完成後，您可以中斷網路連線繼續使用。",
@@ -172,11 +172,12 @@ const jaTranslations: TranslationStrings = {
   githubRepoLabel: "GitHubでソースコードを見る",
   githubRepoHref: productCopy.githubRepoHref,
   navHomeLabel: "Path Import ホーム",
-  heroTitle: "ArcおよびMovesのバックアップを端末内で変換",
-  heroBody: "バックアップフォルダまたはZIPを選択してください。Path Importが端末内でデータベースを作成します。",
+  heroTitle: "Google タイムライン・Arc・Moves の履歴を端末内で変換",
+  heroBody:
+    "バックアップフォルダ、ZIP、または JSON ファイルを選択してください。Path Import が端末内でデータベースを作成します。",
   selectFolderLabel: "バックアップフォルダを選択",
-  selectZipLabel: "または .zip アーカイブを選択",
-  dropZonePrompt: "フォルダまたは .zip をここにドロップ",
+  selectZipLabel: "または .zip / .json ファイルを選択",
+  dropZonePrompt: "フォルダ、.zip、または .json をここにドロップ",
   workingStep: "ステップ 2 / 3",
   workingTitle: "データを変換中",
   workingBody: "ファイルの読み込み、タイムラインの重複調整、データベースの構築を行っています。",
@@ -192,8 +193,9 @@ const jaTranslations: TranslationStrings = {
   savedStatus: "ディスクに保存完了",
   downloadAgainLabel: "もう一度ダウンロード",
   chooseAnotherLabel: "別のバックアップを選択",
-  errorTitle: "バックアップフォルダを認識できませんでした",
-  errorFallback: "Arc Export、Arc Previous Backups、またはMovesデータを含むフォルダかZIPを選択してください。",
+  errorTitle: "バックアップを認識できませんでした",
+  errorFallback:
+    "Google タイムライン（JSON/ZIP）、Arc Export、Arc Previous Backups、または Moves データを含むファイルかフォルダを選択してください。",
   errorUnknownTitle: "エラーが発生しました",
   privacyStatement:
     "Path Importは完全オフラインで動作します。選択したデータはすべてお使いの端末内でのみ読み込み・変換され、サーバーへの送信は一切行われません。",
@@ -215,11 +217,11 @@ const koTranslations: TranslationStrings = {
   githubRepoLabel: "GitHub에서 소스 코드 보기",
   githubRepoHref: productCopy.githubRepoHref,
   navHomeLabel: "Path Import 홈",
-  heroTitle: "Arc 및 Moves 백업을 기기 내에서 로컬 변환",
-  heroBody: "백업 폴더 또는 ZIP 파일을 선택하세요. Path Import가 기기 내에서 로컬 데이터베이스를 생성합니다.",
+  heroTitle: "Google 타임라인·Arc·Moves 백업을 기기 내에서 로컬 변환",
+  heroBody: "백업 폴더, ZIP 또는 JSON 파일을 선택하세요. Path Import가 기기 내에서 로컬 데이터베이스를 생성합니다.",
   selectFolderLabel: "백업 폴더 선택",
-  selectZipLabel: "또는 .zip 파일 선택",
-  dropZonePrompt: "백업 폴더 또는 .zip을 여기에 드롭하세요",
+  selectZipLabel: "또는 .zip / .json 파일 선택",
+  dropZonePrompt: "백업 폴더, .zip 또는 .json을 여기에 드롭하세요",
   workingStep: "3단계 중 2단계",
   workingTitle: "데이터 변환 중",
   workingBody: "Path Import가 파일을 읽고, 겹치는 타임라인을 정리하여 데이터베이스를 준비 중입니다.",
@@ -235,8 +237,9 @@ const koTranslations: TranslationStrings = {
   savedStatus: "디스크에 저장됨",
   downloadAgainLabel: "다시 다운로드",
   chooseAnotherLabel: "다른 백업 선택",
-  errorTitle: "백업 폴더를 인식할 수 없습니다",
-  errorFallback: "Arc Export, Arc Previous Backups 또는 Moves 데이터가 포함된 폴더나 ZIP 파일을 선택하세요.",
+  errorTitle: "백업 데이터를 인식할 수 없습니다",
+  errorFallback:
+    "Google 타임라인(JSON/ZIP), Arc Export, Arc Previous Backups 또는 Moves 데이터가 포함된 폴더나 파일을 선택하세요.",
   errorUnknownTitle: "오류가 발생했습니다",
   privacyStatement:
     "Path Import는 완벽한 오프라인 작동을 위해 설계되었습니다. 선택한 모든 데이터는 기기 로컬에서만 변환되며 서버로 전송되지 않습니다.",
@@ -258,11 +261,12 @@ const deTranslations: TranslationStrings = {
   githubRepoLabel: "Quellcode auf GitHub ansehen",
   githubRepoHref: productCopy.githubRepoHref,
   navHomeLabel: "Path Import Startseite",
-  heroTitle: "Arc- und Moves-Backups lokal konvertieren",
-  heroBody: "Wählen Sie einen Backup-Ordner oder eine ZIP-Datei. Path Import erstellt die Datenbank direkt im Browser.",
+  heroTitle: "Google-Zeitachse, Arc- und Moves-Backups lokal konvertieren",
+  heroBody:
+    "Wählen Sie einen Backup-Ordner, eine ZIP- oder eine JSON-Datei. Path Import erstellt die Datenbank direkt im Browser.",
   selectFolderLabel: "Backup-Ordner wählen",
-  selectZipLabel: "oder .zip-Archiv wählen",
-  dropZonePrompt: "Backup-Ordner oder .zip hier ablegen",
+  selectZipLabel: "oder .zip- / .json-Datei wählen",
+  dropZonePrompt: "Backup-Ordner, .zip oder .json hier ablegen",
   workingStep: "Schritt 2 von 3",
   workingTitle: "Daten werden konvertiert",
   workingBody: "Path Import liest Dateien, löst Überschneidungen auf und bereitet Ihre Datenbank vor.",
@@ -278,8 +282,9 @@ const deTranslations: TranslationStrings = {
   savedStatus: "Auf Festplatte gespeichert",
   downloadAgainLabel: "Erneut herunterladen",
   chooseAnotherLabel: "Anderes Backup wählen",
-  errorTitle: "Ordner wurde nicht erkannt",
-  errorFallback: "Wählen Sie den Ordner oder die ZIP-Datei mit Arc Export, Arc Previous Backups oder Moves-Daten.",
+  errorTitle: "Backup wurde nicht erkannt",
+  errorFallback:
+    "Wählen Sie einen Ordner, ein .zip-Archiv oder eine .json-Datei mit Daten aus Google-Zeitachse, Arc Export, Arc Previous Backups oder Moves.",
   errorUnknownTitle: "Etwas ist schiefgelaufen",
   privacyStatement:
     "Path Import arbeitet vollständig offline: Alle gewählten Daten werden auf diesem Gerät verarbeitet, ohne Uploads.",
@@ -302,11 +307,12 @@ const frTranslations: TranslationStrings = {
   githubRepoLabel: "Voir le code sur GitHub",
   githubRepoHref: productCopy.githubRepoHref,
   navHomeLabel: "Accueil Path Import",
-  heroTitle: "Convertissez vos sauvegardes Arc et Moves localement",
-  heroBody: "Sélectionnez un dossier ou un fichier ZIP. Path Import crée votre base de données localement.",
+  heroTitle: "Convertissez Google Maps Timeline, Arc et Moves localement",
+  heroBody:
+    "Sélectionnez un dossier, une archive ZIP ou un fichier JSON. Path Import crée votre base de données localement.",
   selectFolderLabel: "Sélectionner un dossier",
-  selectZipLabel: "ou sélectionner une archive .zip",
-  dropZonePrompt: "Déposez votre dossier ou fichier .zip ici",
+  selectZipLabel: "ou sélectionner un fichier .zip ou .json",
+  dropZonePrompt: "Déposez votre dossier, .zip ou .json ici",
   workingStep: "Étape 2 sur 3",
   workingTitle: "Conversion des données",
   workingBody: "Path Import lit vos fichiers, résout les chevauchements et prépare votre base de données.",
@@ -322,8 +328,9 @@ const frTranslations: TranslationStrings = {
   savedStatus: "Enregistré sur le disque",
   downloadAgainLabel: "Télécharger à nouveau",
   chooseAnotherLabel: "Choisir une autre sauvegarde",
-  errorTitle: "Dossier non reconnu",
-  errorFallback: "Choisissez le dossier ou ZIP contenant Arc Export, Arc Previous Backups ou Moves.",
+  errorTitle: "Sauvegarde non reconnue",
+  errorFallback:
+    "Choisissez un dossier, un .zip ou un .json contenant Google Maps Timeline, Arc Export, Arc Previous Backups ou Moves.",
   errorUnknownTitle: "Une erreur est survenue",
   privacyStatement:
     "Path Import fonctionne entièrement hors-ligne : toutes vos données restent sur votre appareil sans aucun transfert réseau.",
@@ -346,11 +353,11 @@ const esTranslations: TranslationStrings = {
   githubRepoLabel: "Ver código en GitHub",
   githubRepoHref: productCopy.githubRepoHref,
   navHomeLabel: "Inicio Path Import",
-  heroTitle: "Convierte copias de seguridad de Arc y Moves localmente",
-  heroBody: "Selecciona una carpeta o archivo ZIP. Path Import crea la base de datos localmente.",
+  heroTitle: "Convierte copias de Google Timeline, Arc y Moves localmente",
+  heroBody: "Selecciona una carpeta, archivo ZIP o JSON. Path Import crea la base de datos localmente.",
   selectFolderLabel: "Seleccionar carpeta de respaldo",
-  selectZipLabel: "o seleccionar archivo .zip",
-  dropZonePrompt: "Arrastra la carpeta o .zip aquí",
+  selectZipLabel: "o seleccionar archivo .zip o .json",
+  dropZonePrompt: "Arrastra la carpeta, .zip o .json aquí",
   workingStep: "Paso 2 de 3",
   workingTitle: "Convirtiendo datos",
   workingBody: "Path Import está leyendo los archivos y preparando tu base de datos.",
@@ -396,11 +403,11 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   es: esTranslations,
   pt: {
     ...enTranslations,
-    heroTitle: "Converta backups do Arc e Moves localmente",
-    heroBody: "Selecione uma pasta de backup ou arquivo ZIP. O Path Import gera a base de dados no dispositivo.",
+    heroTitle: "Converta backups do Google Timeline, Arc e Moves localmente",
+    heroBody: "Selecione uma pasta de backup, arquivo ZIP ou JSON. O Path Import gera a base de dados no dispositivo.",
     selectFolderLabel: "Selecionar pasta de backup",
-    selectZipLabel: "ou selecionar arquivo .zip",
-    dropZonePrompt: "Arraste a pasta ou .zip para cá",
+    selectZipLabel: "ou selecionar arquivo .zip ou .json",
+    dropZonePrompt: "Arraste a pasta, .zip ou .json para cá",
     workingTitle: "Convertendo dados",
     cancelLabel: "Cancelar conversão",
     completeTitle: "Arquivo de importação pronto",
@@ -428,11 +435,11 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   },
   it: {
     ...enTranslations,
-    heroTitle: "Converti i backup di Arc e Moves localmente",
-    heroBody: "Seleziona una cartella o file ZIP. Path Import crea il database direttamente sul dispositivo.",
+    heroTitle: "Converti Google Timeline, Arc e Moves localmente",
+    heroBody: "Seleziona una cartella, un file ZIP o JSON. Path Import crea il database direttamente sul dispositivo.",
     selectFolderLabel: "Seleziona cartella di backup",
-    selectZipLabel: "oppure seleziona archivio .zip",
-    dropZonePrompt: "Trascina qui la cartella o il file .zip",
+    selectZipLabel: "oppure seleziona file .zip o .json",
+    dropZonePrompt: "Trascina qui la cartella, .zip o .json",
     workingTitle: "Conversione dei dati in corso",
     cancelLabel: "Annulla conversione",
     completeTitle: "File pronto per l'importazione",
@@ -459,11 +466,11 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   },
   nl: {
     ...enTranslations,
-    heroTitle: "Converteer Arc- en Moves-backups lokaal",
-    heroBody: "Selecteer een backupmap of zipbestand. Path Import maakt lokaal een databasebestand aan.",
+    heroTitle: "Converteer Google Timeline-, Arc- en Moves-backups lokaal",
+    heroBody: "Selecteer een backupmap, zip- of json-bestand. Path Import maakt lokaal een databasebestand aan.",
     selectFolderLabel: "Selecteer backupmap",
-    selectZipLabel: "of kies een .zip-bestand",
-    dropZonePrompt: "Sleep backupmap of .zip hierheen",
+    selectZipLabel: "of kies een .zip- of .json-bestand",
+    dropZonePrompt: "Sleep backupmap, .zip of .json hierheen",
     workingTitle: "Gegevens converteren",
     cancelLabel: "Conversie annuleren",
     completeTitle: "Importbestand gereed",
@@ -492,7 +499,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   da: {
     ...enTranslations,
     selectFolderLabel: "Vælg backup-mappe",
-    selectZipLabel: "eller vælg .zip-arkiv",
+    selectZipLabel: "eller vælg .zip- / .json-fil",
     completeSavedBody:
       "Din importdatabase blev gemt i den valgte mappe. Åbn Path på din iPhone, og gå til Indstillinger → Datahåndtering → Sikkerhedskopiering og gendannelse → Importer data.",
     completeDownloadBody:
@@ -510,7 +517,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   fi: {
     ...enTranslations,
     selectFolderLabel: "Valitse varmuuskopiokansio",
-    selectZipLabel: "tai valitse .zip-arkisto",
+    selectZipLabel: "tai valitse .zip- / .json-tiedosto",
     completeSavedBody:
       "Tuontitietokanta tallennettiin valittuun kansioon. Avaa Path iPhonessa ja siirry kohtaan Asetukset → Tiedonhallinta → Varmuuskopiointi ja palautus → Tuo tiedot.",
     completeDownloadBody:
@@ -528,7 +535,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   sv: {
     ...enTranslations,
     selectFolderLabel: "Välj backupmapp",
-    selectZipLabel: "eller välj .zip-arkiv",
+    selectZipLabel: "eller välj .zip- / .json-fil",
     completeSavedBody:
       "Din importdatabas sparades i den valda mappen. Öppna Path på din iPhone och gå till Inställningar → Datahantering → Säkerhetskopiera och återställ → Importera data.",
     completeDownloadBody:
@@ -546,7 +553,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   pl: {
     ...enTranslations,
     selectFolderLabel: "Wybierz folder kopii zapasowej",
-    selectZipLabel: "lub wybierz archiwum .zip",
+    selectZipLabel: "lub wybierz plik .zip / .json",
     completeSavedBody:
       "Baza danych importu została zapisana w wybranym folderze. Otwórz Path na iPhonie i przejdź do Ustawienia → Zarządzanie danymi → Kopia zapasowa i przywracanie → Importuj dane.",
     completeDownloadBody:
@@ -564,7 +571,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   uk: {
     ...enTranslations,
     selectFolderLabel: "Вибрати папку резервної копії",
-    selectZipLabel: "або вибрати .zip архів",
+    selectZipLabel: "або вибрати файл .zip / .json",
     completeSavedBody:
       "Базу даних імпорту збережено у вибраній папці. Відкрийте Path на iPhone і перейдіть у Параметри → Керування даними → Резервне копіювання та відновлення → Імпортувати дані.",
     completeDownloadBody:
@@ -582,7 +589,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   id: {
     ...enTranslations,
     selectFolderLabel: "Pilih folder cadangan",
-    selectZipLabel: "atau pilih arsip .zip",
+    selectZipLabel: "atau pilih file .zip / .json",
     completeSavedBody:
       "Database impor Anda telah disimpan di folder yang dipilih. Buka Path di iPhone dan buka Pengaturan → Manajemen Data → Cadangkan & Pulihkan → Impor Data.",
     completeDownloadBody:
@@ -600,7 +607,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   th: {
     ...enTranslations,
     selectFolderLabel: "เลือกโฟลเดอร์สำรองข้อมูล",
-    selectZipLabel: "หรือเลือกไฟล์ .zip",
+    selectZipLabel: "หรือเลือกไฟล์ .zip / .json",
     completeSavedBody:
       "ฐานข้อมูลการนำเข้าของคุณได้รับการบันทึกในโฟลเดอร์ที่เลือกแล้ว เปิด Path บน iPhone ของคุณ แล้วไปที่ การตั้งค่า → การจัดการข้อมูล → สำรองข้อมูลและกู้คืน → นำเข้าข้อมูล",
     completeDownloadBody:
@@ -617,7 +624,7 @@ const allTranslations: Record<LocaleCode, TranslationStrings> = {
   vi: {
     ...enTranslations,
     selectFolderLabel: "Chọn thư mục sao lưu",
-    selectZipLabel: "hoặc chọn tệp .zip",
+    selectZipLabel: "hoặc chọn tệp .zip / .json",
     completeSavedBody:
       "Cơ sở dữ liệu nhập của bạn đã được lưu trong thư mục đã chọn. Mở Path trên iPhone và vào Cài đặt → Quản lý dữ liệu → Sao lưu & khôi phục → Nhập dữ liệu.",
     completeDownloadBody:

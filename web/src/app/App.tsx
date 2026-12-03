@@ -262,7 +262,8 @@ export function App() {
   function selectBackupZip() {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".zip,application/zip";
+    input.accept = ".zip,.json,.json.gz,application/zip,application/json,application/gzip";
+    input.multiple = true;
     input.onchange = () => {
       if (input.files) {
         selectInputFiles(input.files);

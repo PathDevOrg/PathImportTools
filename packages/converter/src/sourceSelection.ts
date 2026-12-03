@@ -23,6 +23,12 @@ export function classifySourcePath(path: string): SourceType | null {
   ) {
     return "arc-export";
   }
+  if (/\/semantic location history\/.+\.json(?:\.gz)?$/i.test(normalized)) {
+    return "google-takeout-semantic";
+  }
+  if (/\/(?:records|location history)\.json(?:\.gz)?$/i.test(normalized)) {
+    return "google-takeout-records";
+  }
   return arcBackupFileKind(path) ? "arc-backup" : null;
 }
 

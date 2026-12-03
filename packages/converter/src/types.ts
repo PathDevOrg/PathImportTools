@@ -16,7 +16,14 @@ export type MoveMode =
   | "airplane"
   | "other";
 
-export type SourceType = "arc-export" | "arc-backup" | "moves-export";
+export type SourceType =
+  | "arc-export"
+  | "arc-backup"
+  | "moves-export"
+  | "google-takeout-records"
+  | "google-takeout-semantic"
+  | "google-android-timeline"
+  | "google-ios-timeline";
 
 export type ImportFileEntry = {
   path: string;

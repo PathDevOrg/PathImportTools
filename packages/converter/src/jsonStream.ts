@@ -2,9 +2,15 @@ import { type ParsedTokenInfo, Tokenizer, TokenParser, TokenType } from "@stream
 import { Gunzip } from "fflate";
 import { rootObjectStreamingFallbackChars, rootObjectStreamingFallbackTokens } from "./constants.js";
 
-export type StreamedJsonShape = "root-array" | "timeline-items" | "root-object";
+export type StreamedJsonShape =
+  | "root-array"
+  | "timeline-items"
+  | "google-locations"
+  | "google-timeline-objects"
+  | "google-semantic-timeline"
+  | "root-object";
 
-type StreamValueHandler = (value: unknown, shape: StreamedJsonShape) => boolean | undefined;
+type StreamValueHandler = (value: unknown, shape: StreamedJsonShape, parentKey?: string) => boolean | undefined;
 
 type StreamJsonOptions = {
   signal?: AbortSignal;
@@ -23,17 +29,53 @@ export async function streamJsonValues(
   let rootIsObject = false;
   let depth = 0;
   let expectingRootKey = false;
+  let parserDepth = 0;
+  let parserExpectingRootKey = false;
+  let parserRootKey: string | undefined;
   let sawToken = false;
   let stopRequested = false;
   let bufferedValueChars = 0;
 
+  const trackParserToken = (token: ParsedTokenInfo): void => {
+    if (parserDepth === 1 && parserExpectingRootKey && token.token === TokenType.STRING) {
+      parserExpectingRootKey = false;
+      parserRootKey = typeof token.value === "string" ? token.value : undefined;
+      return;
+    }
+    if (token.token === TokenType.LEFT_BRACE || token.token === TokenType.LEFT_BRACKET) {
+      parserDepth += 1;
+      if (parserDepth === 1) {
+        parserExpectingRootKey = true;
+      }
+    } else if (token.token === TokenType.RIGHT_BRACE || token.token === TokenType.RIGHT_BRACKET) {
+      parserDepth = Math.max(0, parserDepth - 1);
+    } else if (token.token === TokenType.COMMA && parserDepth === 1) {
+      parserExpectingRootKey = true;
+    }
+  };
+
+  const parserPathsForShape = (selectedShape: StreamedJsonShape): string[] => {
+    switch (selectedShape) {
+      case "root-array":
+        return ["$.*"];
+      case "timeline-items":
+        return ["$.timelineItems.*"];
+      case "google-locations":
+        return ["$.locations.*"];
+      case "google-timeline-objects":
+        return ["$.timelineObjects.*"];
+      case "google-semantic-timeline":
+        return ["$.semanticSegments.*", "$.rawSignals.*"];
+      case "root-object":
+        return ["$"];
+    }
+  };
+
   const beginParsing = (selectedShape: StreamedJsonShape): void => {
     shape = selectedShape;
-    const paths =
-      selectedShape === "root-array" ? ["$.*"] : selectedShape === "timeline-items" ? ["$.timelineItems.*"] : ["$"];
-    parser = new TokenParser({ paths, keepStack: false });
+    parser = new TokenParser({ paths: parserPathsForShape(selectedShape), keepStack: false });
     parser.onValue = ({ value }) => {
-      if (!stopRequested && onValue(value, selectedShape) === true) {
+      if (!stopRequested && onValue(value, selectedShape, parserRootKey) === true) {
         stopRequested = true;
       }
     };
@@ -41,6 +83,7 @@ export async function streamJsonValues(
       if (stopRequested) {
         break;
       }
+      trackParserToken(token);
       parser.write(token);
     }
     bufferedTokens.length = 0;
@@ -54,6 +97,7 @@ export async function streamJsonValues(
       return;
     }
     if (parser) {
+      trackParserToken(token);
       parser.write(token);
       return;
     }
@@ -78,6 +122,18 @@ export async function streamJsonValues(
       expectingRootKey = false;
       if (token.value === "timelineItems") {
         beginParsing("timeline-items");
+        return;
+      }
+      if (token.value === "locations") {
+        beginParsing("google-locations");
+        return;
+      }
+      if (token.value === "timelineObjects") {
+        beginParsing("google-timeline-objects");
+        return;
+      }
+      if (token.value === "semanticSegments" || token.value === "rawSignals") {
+        beginParsing("google-semantic-timeline");
         return;
       }
       if (

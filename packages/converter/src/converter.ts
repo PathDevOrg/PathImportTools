@@ -32,6 +32,24 @@ import {
 } from "./constants.js";
 import { EvidenceLedger, type ObservationEvidence } from "./evidenceLedger.js";
 import { calculateBounds, calculatePathDistance, haversineDistance, validLatLon } from "./geo.js";
+import {
+  dominantGoogleSampleMoveMode,
+  extractFromAndroidRawSignal,
+  extractFromSemanticSegment,
+  extractFromTakeoutRecord,
+  extractFromTakeoutTimelineObject,
+  type GoogleActivityRecord,
+  type GooglePoint,
+  type GoogleSegmentExtraction,
+  type GoogleVisitRecord,
+  googleObservationTimelineItemId,
+  googleStayAnchorRadiusM,
+  isGoogleAndroidRawSignal,
+  isGoogleRecord,
+  isGoogleSemanticSegment,
+  isGoogleTimelineObject,
+  pointDistanceM,
+} from "./googleTimeline.js";
 import { type StreamedJsonShape, streamJsonValues } from "./jsonStream.js";
 import { mapActivityType } from "./modes.js";
 import { arcBackupFileKind, classifySourcePath } from "./sourceSelection.js";
@@ -127,7 +145,7 @@ type SemanticRef = {
 type SemanticEvidence = {
   manual: boolean;
   revision: number;
-  source: "arc" | "moves" | "generated" | "unknown";
+  source: "arc" | "moves" | "google" | "generated" | "unknown";
 };
 
 type ReplacedStayEvidence = {
@@ -182,7 +200,7 @@ type ConversionOptions = {
 type ReadTracker = {
   readValues: (
     file: ClassifiedFile,
-    onValue: (value: unknown, shape: StreamedJsonShape) => boolean | undefined,
+    onValue: (value: unknown, shape: StreamedJsonShape, parentKey?: string) => boolean | undefined,
   ) => Promise<StreamedJsonShape>;
 };
 
@@ -226,6 +244,9 @@ type HistoryEvidence = {
   arcPlaces: Map<string, JsonObject[]>;
   arcPlaceTombstones: Map<string, number>;
   arcCoverage: JsonObject[];
+  googleVisits: Map<string, GoogleVisitRecord>;
+  googleActivities: Map<string, GoogleActivityRecord>;
+  hasGoogleObservations: boolean;
   detected: Set<SourceType>;
   validFileCount: number;
   firstError: Error | null;
@@ -288,12 +309,36 @@ async function classifyJsonEntry(entry: ImportFileHandle, signal?: AbortSignal):
     await streamJsonValues(
       entry.path,
       importFileChunks(entry),
-      (value, shape) => {
-        const candidateKind = shape === "timeline-items" ? "arc-export" : classifySource(value);
+      (value, shape, parentKey) => {
+        const candidateKind = classifyStreamValueSource(value, shape, parentKey);
         if (!candidateKind) {
           return false;
         }
         kind = candidateKind;
+        if (shape === "google-semantic-timeline") {
+          if (
+            (parentKey === "semanticSegments" && isGoogleSemanticSegment(value)) ||
+            (parentKey === "rawSignals" && extractFromAndroidRawSignal(value) !== null)
+          ) {
+            usable = true;
+            return true;
+          }
+          return false;
+        }
+        if (shape === "google-locations") {
+          if (isGoogleRecord(value)) {
+            usable = true;
+            return true;
+          }
+          return false;
+        }
+        if (shape === "google-timeline-objects") {
+          if (isGoogleTimelineObject(value)) {
+            usable = true;
+            return true;
+          }
+          return false;
+        }
         if (shape === "timeline-items" || !isArcRangeSummary(asObject(value) ?? {})) {
           usable = true;
           return true;
@@ -350,12 +395,13 @@ export async function convertImportFileHandles(
       if (evidence.arcCoverage.length > 0) {
         throw new Error("Arc TimelineRangeSummary metadata was found, but it contains no timeline records to convert");
       }
-      throw evidence.firstError ?? new Error("No supported Arc or Moves history was found");
+      throw evidence.firstError ?? new Error("No supported Arc, Moves, or Google Timeline history was found");
     }
     const timezoneCollector = new TimezoneAnchorCollector();
     const movesDayCount = fuseMovesEvidence(ledger, timezoneCollector, options.onProgress, options.signal);
     ledger.seal();
     ledger.forEachTimezoneOffset((ts, offset) => timezoneCollector.addOrdered(ts, offset));
+    addGoogleTimezoneAnchors(evidence, timezoneCollector);
     state.timezoneAnchors = timezoneCollector.build();
     materializeArcEvidence(evidence, ledger, state, options.onProgress, options.signal);
     let materializedMovesDays = 0;
@@ -374,6 +420,7 @@ export async function convertImportFileHandles(
         );
       }
     });
+    materializeGoogleEvidence(evidence, ledger, state, options.onProgress, options.signal);
     fillMissingTimezoneOffsets(state);
     reportProgress(options.onProgress, "materialize", "Resolving step counts", 0, 1, options.signal);
     materializePedometerClaims(state, options.signal);
@@ -490,6 +537,22 @@ function makeState(onRows?: ConversionOptions["onRows"]): MutableState {
   };
 }
 
+function classifyStreamValueSource(json: unknown, shape: StreamedJsonShape, parentKey?: string): SourceType | null {
+  if (shape === "timeline-items") {
+    return "arc-export";
+  }
+  if (shape === "google-locations") {
+    return "google-takeout-records";
+  }
+  if (shape === "google-timeline-objects") {
+    return "google-takeout-semantic";
+  }
+  if (shape === "google-semantic-timeline") {
+    return parentKey === "semanticSegments" || parentKey === "rawSignals" ? "google-android-timeline" : null;
+  }
+  return classifySource(json);
+}
+
 function classifySource(json: unknown): SourceType | null {
   const object = asObject(json);
   if (object) {
@@ -515,6 +578,27 @@ function classifySource(json: unknown): SourceType | null {
     if (movesDayLooksLikeExport(object)) {
       return "moves-export";
     }
+    if (isGoogleRecord(object)) {
+      return "google-takeout-records";
+    }
+    if (isGoogleTimelineObject(object)) {
+      return "google-takeout-semantic";
+    }
+    if (isGoogleAndroidRawSignal(object)) {
+      return "google-android-timeline";
+    }
+    if (isGoogleSemanticSegment(object)) {
+      return "google-ios-timeline";
+    }
+    if (Array.isArray(object.locations)) {
+      return "google-takeout-records";
+    }
+    if (Array.isArray(object.timelineObjects)) {
+      return "google-takeout-semantic";
+    }
+    if (Array.isArray(object.semanticSegments) || Array.isArray(object.rawSignals)) {
+      return "google-android-timeline";
+    }
     if (observationEvidence(object, null) !== null) {
       return "arc-backup";
     }
@@ -523,6 +607,9 @@ function classifySource(json: unknown): SourceType | null {
     const items = arrayValue(json);
     if (items.some(movesDayLooksLikeExport)) {
       return "moves-export";
+    }
+    if (items.some(isGoogleSemanticSegment)) {
+      return "google-ios-timeline";
     }
     if (items.some((item) => observationEvidence(item, null) !== null)) {
       return "arc-backup";
@@ -682,15 +769,14 @@ async function collectHistoryEvidence(
     let parsedSuccessfully = false;
     ledger.beginFile();
     try {
-      const shape = await tracker.readValues(file, (value, shape) => {
+      const shape = await tracker.readValues(file, (value, shape, parentKey) => {
         throwIfAborted(signal);
-        const kind =
-          shape === "timeline-items" ? "arc-export" : (classifySource(value) ?? classifySourcePath(file.path));
+        const kind = classifyStreamValueSource(value, shape, parentKey) ?? classifySourcePath(file.path);
         if (!kind) {
           return false;
         }
         try {
-          const usable = ingestHistoryValue(kind, shape, value, file.path, fileEvidence, ledger);
+          const usable = ingestHistoryValue(kind, shape, parentKey, value, file.path, fileEvidence, ledger);
           fileEvidence.detected.add(kind);
           if (usable) {
             validRecordCount += 1;
@@ -742,6 +828,9 @@ function makeHistoryEvidence(): HistoryEvidence {
     arcPlaces: new Map(),
     arcPlaceTombstones: new Map(),
     arcCoverage: [],
+    googleVisits: new Map(),
+    googleActivities: new Map(),
+    hasGoogleObservations: false,
     detected: new Set(),
     validFileCount: 0,
     firstError: null,
@@ -754,11 +843,65 @@ function mergeHistoryEvidence(target: HistoryEvidence, source: HistoryEvidence):
   mergeTombstones(target.arcItemTombstones, source.arcItemTombstones);
   mergeTombstones(target.arcPlaceTombstones, source.arcPlaceTombstones);
   target.arcCoverage.push(...source.arcCoverage);
+  for (const [key, visit] of source.googleVisits) {
+    mergeGoogleVisit(target.googleVisits, key, visit);
+  }
+  for (const [key, activity] of source.googleActivities) {
+    mergeGoogleActivity(target.googleActivities, key, activity);
+  }
+  target.hasGoogleObservations = target.hasGoogleObservations || source.hasGoogleObservations;
   for (const kind of source.detected) {
     target.detected.add(kind);
   }
   target.validFileCount += source.validFileCount;
   target.firstError ??= source.firstError;
+}
+
+function mergeGoogleVisit(target: Map<string, GoogleVisitRecord>, key: string, incoming: GoogleVisitRecord): void {
+  const existing = target.get(key);
+  if (!existing || incoming.revision > existing.revision) {
+    target.set(
+      key,
+      existing
+        ? {
+            ...existing,
+            ...incoming,
+            name: incoming.name ?? existing.name,
+            placeId: incoming.placeId ?? existing.placeId,
+            address: incoming.address ?? existing.address,
+            isAnchor: incoming.isAnchor || existing.isAnchor,
+          }
+        : incoming,
+    );
+  }
+}
+
+function mergeGoogleActivity(
+  target: Map<string, GoogleActivityRecord>,
+  key: string,
+  incoming: GoogleActivityRecord,
+): void {
+  const existing = target.get(key);
+  if (!existing || incoming.revision >= existing.revision) {
+    target.set(
+      key,
+      existing
+        ? {
+            ...existing,
+            ...incoming,
+            distanceM: incoming.distanceM ?? existing.distanceM,
+            rawPathPoints:
+              incoming.rawPathPoints.length >= existing.rawPathPoints.length
+                ? incoming.rawPathPoints
+                : existing.rawPathPoints,
+            waypointCoords:
+              incoming.waypointCoords.length >= existing.waypointCoords.length
+                ? incoming.waypointCoords
+                : existing.waypointCoords,
+          }
+        : incoming,
+    );
+  }
 }
 
 function appendCandidateMaps<T>(target: Map<string, T[]>, source: Map<string, T[]>): void {
@@ -778,6 +921,7 @@ function mergeTombstones(target: Map<string, number>, source: Map<string, number
 function ingestHistoryValue(
   kind: SourceType,
   shape: StreamedJsonShape,
+  parentKey: string | undefined,
   value: unknown,
   path: string,
   evidence: HistoryEvidence,
@@ -795,12 +939,144 @@ function ingestHistoryValue(
       ingestArcExport(value, path, evidence, ledger);
     }
     return true;
-  } else if (kind === "arc-backup") {
+  }
+  if (kind === "arc-backup") {
     return ingestArcBackup(value, path, evidence, ledger);
-  } else {
+  }
+  if (kind === "moves-export") {
     ingestMovesExport(value, path, ledger);
     return true;
   }
+  return ingestGoogleValue(kind, shape, parentKey, value, evidence, ledger);
+}
+
+function ingestGoogleValue(
+  kind: SourceType,
+  shape: StreamedJsonShape,
+  parentKey: string | undefined,
+  value: unknown,
+  evidence: HistoryEvidence,
+  ledger: EvidenceLedger,
+): boolean {
+  if (kind === "google-takeout-records") {
+    if (shape === "google-locations") {
+      const obs = extractFromTakeoutRecord(value);
+      if (!obs) {
+        return false;
+      }
+      ledger.addObservation(obs);
+      evidence.hasGoogleObservations = true;
+      return true;
+    }
+    const obj = asObject(value);
+    if (!obj || !Array.isArray(obj.locations)) {
+      return false;
+    }
+    let count = 0;
+    for (const item of obj.locations) {
+      const obs = extractFromTakeoutRecord(item);
+      if (obs) {
+        ledger.addObservation(obs);
+        evidence.hasGoogleObservations = true;
+        count += 1;
+      }
+    }
+    return count > 0;
+  }
+
+  if (kind === "google-takeout-semantic") {
+    if (shape === "google-timeline-objects") {
+      return recordGoogleExtraction(extractFromTakeoutTimelineObject(value), evidence, ledger);
+    }
+    const obj = asObject(value);
+    if (!obj || !Array.isArray(obj.timelineObjects)) {
+      return false;
+    }
+    let recognized = false;
+    for (const item of obj.timelineObjects) {
+      if (recordGoogleExtraction(extractFromTakeoutTimelineObject(item), evidence, ledger)) {
+        recognized = true;
+      }
+    }
+    return recognized;
+  }
+
+  if (kind === "google-android-timeline") {
+    if (shape === "google-semantic-timeline") {
+      if (parentKey === "rawSignals") {
+        const obs = extractFromAndroidRawSignal(value);
+        if (obs) {
+          ledger.addObservation(obs);
+          evidence.hasGoogleObservations = true;
+          return true;
+        }
+        return false;
+      }
+      return recordGoogleExtraction(extractFromSemanticSegment(value, "android-timeline"), evidence, ledger);
+    }
+    const obj = asObject(value);
+    if (!obj) {
+      return false;
+    }
+    let recognized = false;
+    if (Array.isArray(obj.semanticSegments)) {
+      for (const seg of obj.semanticSegments) {
+        if (recordGoogleExtraction(extractFromSemanticSegment(seg, "android-timeline"), evidence, ledger)) {
+          recognized = true;
+        }
+      }
+    }
+    if (Array.isArray(obj.rawSignals)) {
+      for (const sig of obj.rawSignals) {
+        const obs = extractFromAndroidRawSignal(sig);
+        if (obs) {
+          ledger.addObservation(obs);
+          evidence.hasGoogleObservations = true;
+          recognized = true;
+        }
+      }
+    }
+    return recognized;
+  }
+
+  if (kind === "google-ios-timeline") {
+    if (shape === "root-array") {
+      return recordGoogleExtraction(extractFromSemanticSegment(value, "ios-timeline"), evidence, ledger);
+    }
+    if (Array.isArray(value)) {
+      let recognized = false;
+      for (const item of value) {
+        if (recordGoogleExtraction(extractFromSemanticSegment(item, "ios-timeline"), evidence, ledger)) {
+          recognized = true;
+        }
+      }
+      return recognized;
+    }
+    return recordGoogleExtraction(extractFromSemanticSegment(value, "ios-timeline"), evidence, ledger);
+  }
+
+  return false;
+}
+
+function recordGoogleExtraction(
+  extraction: GoogleSegmentExtraction,
+  evidence: HistoryEvidence,
+  ledger: EvidenceLedger,
+): boolean {
+  if (!extraction.recognized) {
+    return false;
+  }
+  for (const visit of extraction.visits) {
+    mergeGoogleVisit(evidence.googleVisits, visit.key, visit);
+  }
+  for (const activity of extraction.activities) {
+    mergeGoogleActivity(evidence.googleActivities, activity.key, activity);
+  }
+  for (const obs of extraction.observations) {
+    ledger.addObservation(obs);
+    evidence.hasGoogleObservations = true;
+  }
+  return extraction.visits.length > 0 || extraction.activities.length > 0 || extraction.observations.length > 0;
 }
 
 function ingestArcExport(value: unknown, path: string, evidence: HistoryEvidence, ledger: EvidenceLedger): void {
@@ -1121,6 +1397,7 @@ function materializeArcEvidence(
       knownTimelineItemIds.add(key.slice(3));
     }
   }
+  knownTimelineItemIds.add(googleObservationTimelineItemId);
   reconstructUnlinkedArcObservations(ledger, state, knownTimelineItemIds, signal);
 }
 
@@ -3461,6 +3738,12 @@ function semanticSource(provider: string | null): SemanticEvidence["source"] {
   if (provider?.startsWith("moves")) {
     return "moves";
   }
+  if (provider === providers.googleReconstruction) {
+    return "generated";
+  }
+  if (provider?.startsWith("google")) {
+    return "google";
+  }
   return provider?.startsWith("generated") || provider?.includes("reconstruction") ? "generated" : "unknown";
 }
 
@@ -5073,4 +5356,612 @@ function timezoneOffsetValue(value: unknown): number | null {
 
 function compareStableStrings(lhs: string, rhs: string): number {
   return lhs < rhs ? -1 : lhs > rhs ? 1 : 0;
+}
+
+function addGoogleTimezoneAnchors(evidence: HistoryEvidence, timezoneCollector: TimezoneAnchorCollector): void {
+  for (const visit of evidence.googleVisits.values()) {
+    if (visit.startTzOffset !== null) {
+      timezoneCollector.addUnordered(visit.startTs, visit.startTzOffset);
+    }
+    if (visit.endTzOffset !== null) {
+      timezoneCollector.addUnordered(visit.endTs, visit.endTzOffset);
+    }
+  }
+  for (const activity of evidence.googleActivities.values()) {
+    if (activity.startTzOffset !== null) {
+      timezoneCollector.addUnordered(activity.startTs, activity.startTzOffset);
+    }
+    if (activity.endTzOffset !== null) {
+      timezoneCollector.addUnordered(activity.endTs, activity.endTzOffset);
+    }
+  }
+}
+
+function materializeGoogleEvidence(
+  evidence: HistoryEvidence,
+  ledger: EvidenceLedger,
+  state: MutableState,
+  onProgress: ConversionOptions["onProgress"],
+  signal?: AbortSignal,
+): void {
+  const visits = [...evidence.googleVisits.values()].sort(
+    (lhs, rhs) => lhs.startTs - rhs.startTs || rhs.revision - lhs.revision,
+  );
+  const activities = [...evidence.googleActivities.values()].sort(
+    (lhs, rhs) => lhs.startTs - rhs.startTs || rhs.revision - lhs.revision,
+  );
+  const primaryVisits = visits.filter((visit) => visit.hierarchyLevel <= 0);
+  const nestedVisits = visits.filter((visit) => visit.hierarchyLevel > 0);
+  const effectiveVisits = [
+    ...primaryVisits,
+    ...nestedVisits.filter(
+      (nested) => !primaryVisits.some((parent) => nested.startTs < parent.endTs && nested.endTs > parent.startTs),
+    ),
+  ].sort((lhs, rhs) => lhs.startTs - rhs.startTs || rhs.revision - lhs.revision);
+
+  const total = effectiveVisits.length + activities.length;
+  let completed = 0;
+
+  for (const visit of effectiveVisits) {
+    throwIfAborted(signal);
+    importGoogleVisit(visit, state);
+    completed += 1;
+    if (completed % progressReportInterval === 0 || completed === total) {
+      reportProgress(onProgress, "materialize", "Building Google Timeline stays", completed, total, signal);
+    }
+  }
+
+  for (const activity of activities) {
+    throwIfAborted(signal);
+    importGoogleActivity(activity, ledger, state);
+    completed += 1;
+    if (completed % progressReportInterval === 0 || completed === total) {
+      reportProgress(onProgress, "materialize", "Building Google Timeline moves", completed, total, signal);
+    }
+  }
+
+  if (evidence.hasGoogleObservations) {
+    reconstructGoogleRawObservations(ledger, state, onProgress, signal);
+  }
+}
+
+function importGoogleVisit(visit: GoogleVisitRecord, state: MutableState): void {
+  if (!validWindow(visit.startTs, visit.endTs)) {
+    return;
+  }
+  let poiId: number | null = null;
+  const cleanName = meaningfulName(visit.name);
+  if (cleanName) {
+    poiId = insertPoi(state, {
+      provider: "google",
+      providerId: visit.placeId,
+      name: cleanName,
+      category: visit.semanticType,
+      lat: visit.lat,
+      lon: visit.lon,
+      radius: visit.accuracyM,
+      seenTs: visit.startTs,
+      thoroughfare: visit.address,
+      revision: visit.revision,
+    });
+  } else if (visit.placeId) {
+    const existingPoiId = state.poiCache.get(`google:${visit.placeId}`) ?? null;
+    if (existingPoiId !== null) {
+      poiId = existingPoiId;
+      const existingPoi = state.rows.pois.find((row) => row.id === existingPoiId);
+      if (existingPoi) {
+        recordPoiVisit(existingPoi, visit.startTs);
+      }
+    }
+  }
+
+  const startTz = visit.startTzOffset ?? state.timezoneAnchors?.offsetAt(visit.startTs) ?? null;
+  const endTz = visit.endTzOffset ?? state.timezoneAnchors?.offsetAt(visit.endTs) ?? startTz;
+  const row: StayRow = {
+    id: state.next.stays++,
+    start_ts: visit.startTs,
+    end_ts: visit.endTs,
+    centroid_lat: visit.lat,
+    centroid_lon: visit.lon,
+    radius_m: visit.accuracyM ?? defaultStayRadiusM,
+    type: visit.isAnchor ? "anchor" : "venue",
+    poi_id: poiId,
+    tz_offset_s: startTz,
+    end_tz_offset_s: endTz,
+  };
+  state.rows.stays.push(row);
+  recordSemanticEvidence(state, "stay", row.id, {
+    manual: false,
+    revision: visit.revision,
+    source: "google",
+  });
+  if (poiId !== null) {
+    state.rows.stay_pois.push({ stay_id: row.id, poi_id: poiId, role: "primary", distance_m: null });
+  }
+  insertRawVisit(state, {
+    arrival_ts: visit.startTs,
+    departure_ts: visit.endTs,
+    lat: visit.lat,
+    lon: visit.lon,
+    horizontal_acc_m: visit.accuracyM,
+    tz_offset_s: startTz,
+  });
+}
+
+function importGoogleActivity(activity: GoogleActivityRecord, ledger: EvidenceLedger, state: MutableState): void {
+  if (!validWindow(activity.startTs, activity.endTs)) {
+    return;
+  }
+  const route = resolveGoogleActivityRoute(activity, ledger);
+  const coords = route.points.map((point) => point.coord);
+  const pathDistance = calculatePathDistance(coords);
+  const startTz = activity.startTzOffset ?? state.timezoneAnchors?.offsetAt(activity.startTs) ?? null;
+  const endTz = activity.endTzOffset ?? state.timezoneAnchors?.offsetAt(activity.endTs) ?? startTz;
+  const routeProvider = activity.source === "takeout-semantic" ? providers.googleTakeout : providers.googleTimeline;
+
+  const row = insertMove(state, {
+    start: activity.startTs,
+    end: activity.endTs,
+    mode: activity.mode,
+    distance: activity.distanceM ?? pathDistance,
+    tzOffset: startTz,
+    endTzOffset: endTz,
+    provider: routeProvider,
+    manual: false,
+    revision: activity.revision,
+  });
+  if (coords.length >= 2) {
+    insertRoutePath(
+      state,
+      row.id,
+      coords,
+      routeProvider,
+      route.points.map((point) => point.ts),
+      route.pathQuality,
+    );
+  }
+}
+
+function resolveGoogleActivityRoute(activity: GoogleActivityRecord, ledger: EvidenceLedger): PreparedRoute {
+  if (activity.rawPathPoints.length >= 2) {
+    const rawPrepared = prepareTimedRoute(
+      activity.rawPathPoints.map((point) => ({ coord: point.coord, ts: point.ts })),
+    );
+    if (rawPrepared.points.length >= 2) {
+      return rawPrepared;
+    }
+  }
+
+  const nearbySamples = ledger.observationsBetween(activity.startTs - 30, activity.endTs + 30).filter((sample) => {
+    const ts = sampleTimestamp(sample as JsonObject);
+    return ts !== null && ts >= activity.startTs - 30 && ts <= activity.endTs + 30;
+  }) as JsonObject[];
+  if (nearbySamples.length >= 2) {
+    const preparedFromLedger = prepareRouteFromSamples(nearbySamples);
+    if (preparedFromLedger.points.length >= 2) {
+      return preparedFromLedger;
+    }
+  }
+
+  if (activity.waypointCoords.length >= 2) {
+    return {
+      points: activity.waypointCoords.map((coord) => ({ coord, ts: null })),
+      pathQuality: "filtered",
+    };
+  }
+
+  if (activity.startPoint && activity.endPoint && pointDistanceM(activity.startPoint, activity.endPoint) >= 10) {
+    return {
+      points: [
+        { coord: [activity.startPoint.lon, activity.startPoint.lat], ts: activity.startTs },
+        { coord: [activity.endPoint.lon, activity.endPoint.lat], ts: activity.endTs },
+      ],
+      pathQuality: "filtered",
+    };
+  }
+
+  return { points: [], pathQuality: "raw" };
+}
+
+type GoogleRawStayCandidate = {
+  kind: "anchor";
+  anchorLat: number;
+  anchorLon: number;
+  sumLat: number;
+  sumLon: number;
+  count: number;
+  maxDistM: number;
+  accSamples: number[];
+  startTs: number;
+  endTs: number;
+  lastPoint: GooglePoint;
+  points: Array<{ coord: [number, number]; ts: number; activity: string | null; speedMps: number | null }>;
+};
+
+type GoogleRawMoveCandidate = {
+  kind: "move";
+  startTs: number;
+  endTs: number;
+  points: Array<{ coord: [number, number]; ts: number }>;
+  activities: Array<{ activity?: string | null; speedMps?: number | null }>;
+  dwellAnchor: {
+    lat: number;
+    lon: number;
+    startIdx: number;
+    startTs: number;
+    lastTs: number;
+    count: number;
+    maxDistM: number;
+    accSamples: number[];
+    sumLat: number;
+    sumLon: number;
+  } | null;
+};
+
+function reconstructGoogleRawObservations(
+  ledger: EvidenceLedger,
+  state: MutableState,
+  onProgress: ConversionOptions["onProgress"],
+  signal?: AbortSignal,
+): void {
+  const covered = mergedCoveredIntervals(state);
+  let coveredIdx = 0;
+  let candidate: GoogleRawStayCandidate | GoogleRawMoveCandidate | null = null;
+  let previousTs: number | null = null;
+  let previousPoint: GooglePoint | null = null;
+  const maxGapS = 1_800;
+  const maxStationaryGapS = 43_200;
+  const stayRadiusThresholdM = 120;
+  const minStayDurationS = 180;
+  const maxRoutePointsPerMove = 2_500;
+  const maxActivitySamplesPerMove = 512;
+
+  const isCovered = (ts: number): boolean => {
+    while (coveredIdx < covered.length && covered[coveredIdx]!.end <= ts) {
+      coveredIdx += 1;
+    }
+    const interval = covered[coveredIdx];
+    return interval !== undefined && ts >= interval.start && ts < interval.end;
+  };
+
+  const emitStayCandidate = (anchor: {
+    startTs: number;
+    endTs: number;
+    lat: number;
+    lon: number;
+    maxDistM: number;
+    accSamples: number[];
+  }): void => {
+    if (anchor.endTs - anchor.startTs < minStayDurationS) {
+      return;
+    }
+    const startTz = state.timezoneAnchors?.offsetAt(anchor.startTs) ?? null;
+    const endTz = state.timezoneAnchors?.offsetAt(anchor.endTs) ?? startTz;
+    const radius = googleStayAnchorRadiusM(anchor.maxDistM, median(anchor.accSamples));
+    const row: StayRow = {
+      id: state.next.stays++,
+      start_ts: anchor.startTs,
+      end_ts: anchor.endTs,
+      centroid_lat: anchor.lat,
+      centroid_lon: anchor.lon,
+      radius_m: radius,
+      type: "short",
+      poi_id: null,
+      tz_offset_s: startTz,
+      end_tz_offset_s: endTz,
+    };
+    state.rows.stays.push(row);
+    recordSemanticEvidence(state, "stay", row.id, {
+      manual: false,
+      revision: 0,
+      source: "generated",
+    });
+    insertRawVisit(state, {
+      arrival_ts: anchor.startTs,
+      departure_ts: anchor.endTs,
+      lat: anchor.lat,
+      lon: anchor.lon,
+      horizontal_acc_m: median(anchor.accSamples),
+      tz_offset_s: startTz,
+    });
+  };
+
+  const emitMoveCandidate = (
+    move: GoogleRawMoveCandidate,
+    endIndex = move.points.length,
+    endTsOverride?: number,
+  ): void => {
+    const slice = move.points.slice(0, endIndex);
+    const endTs = endTsOverride ?? move.endTs;
+    if (slice.length < 2 || endTs <= move.startTs) {
+      return;
+    }
+    const prepared = prepareTimedRoute(slice);
+    const effectiveCoords = prepared.points.map((p) => p.coord);
+    const distance = calculatePathDistance(effectiveCoords);
+    if (effectiveCoords.length < 2 || distance === null || distance < minimumReconstructedMoveDistanceM) {
+      return;
+    }
+    const startTz = state.timezoneAnchors?.offsetAt(move.startTs) ?? null;
+    const endTz = state.timezoneAnchors?.offsetAt(endTs) ?? startTz;
+    const mode = dominantGoogleSampleMoveMode(move.activities);
+    const row = insertMove(state, {
+      start: move.startTs,
+      end: endTs,
+      mode,
+      distance,
+      tzOffset: startTz,
+      endTzOffset: endTz,
+      provider: providers.googleReconstruction,
+      manual: false,
+      revision: 0,
+    });
+    insertRoutePath(
+      state,
+      row.id,
+      effectiveCoords,
+      providers.googleReconstruction,
+      prepared.points.map((p) => p.ts),
+      prepared.pathQuality,
+    );
+  };
+
+  const flushCandidate = (): void => {
+    if (!candidate) {
+      return;
+    }
+    if (candidate.kind === "anchor") {
+      emitStayCandidate({
+        startTs: candidate.startTs,
+        endTs: candidate.endTs,
+        lat: candidate.sumLat / candidate.count,
+        lon: candidate.sumLon / candidate.count,
+        maxDistM: candidate.maxDistM,
+        accSamples: candidate.accSamples,
+      });
+    } else {
+      const dwell = candidate.dwellAnchor;
+      if (dwell && dwell.lastTs - dwell.startTs >= minStayDurationS && dwell.count >= 2) {
+        emitMoveCandidate(candidate, dwell.startIdx, dwell.startTs);
+        emitStayCandidate({
+          startTs: dwell.startTs,
+          endTs: dwell.lastTs,
+          lat: dwell.sumLat / dwell.count,
+          lon: dwell.sumLon / dwell.count,
+          maxDistM: dwell.maxDistM,
+          accSamples: dwell.accSamples,
+        });
+      } else {
+        emitMoveCandidate(candidate);
+      }
+    }
+    candidate = null;
+  };
+
+  const appendMovePoint = (
+    move: GoogleRawMoveCandidate,
+    coord: [number, number],
+    ts: number,
+    activity: string | null,
+    speedMps: number | null,
+  ): void => {
+    if (move.points.length >= maxRoutePointsPerMove) {
+      const decimated = move.points.filter((_, index) => index % 2 === 0 || index === move.points.length - 1);
+      move.points = decimated;
+      if (move.dwellAnchor) {
+        move.dwellAnchor.startIdx = Math.min(move.points.length, Math.floor(move.dwellAnchor.startIdx / 2));
+      }
+    }
+    move.points.push({ coord, ts });
+    move.endTs = Math.max(move.endTs, ts);
+    if (move.activities.length < maxActivitySamplesPerMove && (activity !== null || speedMps !== null)) {
+      move.activities.push({ activity, speedMps });
+    }
+  };
+
+  reportProgress(onProgress, "materialize", "Reconstructing Google Timeline history", 0, 1, signal);
+  ledger.forEachCanonicalObservation((samples) => {
+    throwIfAborted(signal);
+    for (const rawSample of samples) {
+      const sample = rawSample as JsonObject;
+      if (stringValue(sample.timelineItemId) !== googleObservationTimelineItemId) {
+        continue;
+      }
+      const location = asObject(sample.location);
+      const point = locationFrom(location);
+      const ts = sampleTimestamp(sample);
+      if (!point || ts === null) {
+        continue;
+      }
+      if (isCovered(ts)) {
+        flushCandidate();
+        previousTs = ts;
+        previousPoint = point;
+        continue;
+      }
+      if (previousTs !== null && ts - previousTs > maxGapS) {
+        const stationaryAcrossQuietGap =
+          ts - previousTs <= maxStationaryGapS &&
+          previousPoint !== null &&
+          haversineDistance(previousPoint.lat, previousPoint.lon, point.lat, point.lon) <= stayRadiusThresholdM;
+        if (!stationaryAcrossQuietGap) {
+          flushCandidate();
+        }
+      }
+      previousTs = ts;
+      previousPoint = point;
+
+      const hAcc = nonNegative(numberValue(location?.horizontalAccuracy));
+      const speedMps = nonNegative(numberValue(location?.speed));
+      const activity = sampleActivity(sample);
+      const coord: [number, number] = [point.lon, point.lat];
+
+      if (!candidate) {
+        candidate = {
+          kind: "anchor",
+          anchorLat: point.lat,
+          anchorLon: point.lon,
+          sumLat: point.lat,
+          sumLon: point.lon,
+          count: 1,
+          maxDistM: 0,
+          accSamples: hAcc !== null ? [hAcc] : [],
+          startTs: ts,
+          endTs: ts,
+          lastPoint: point,
+          points: [{ coord, ts, activity, speedMps }],
+        };
+        continue;
+      }
+
+      if (candidate.kind === "anchor") {
+        const dist = haversineDistance(candidate.anchorLat, candidate.anchorLon, point.lat, point.lon);
+        if (dist <= stayRadiusThresholdM) {
+          candidate.sumLat += point.lat;
+          candidate.sumLon += point.lon;
+          candidate.count += 1;
+          candidate.maxDistM = Math.max(candidate.maxDistM, dist);
+          if (hAcc !== null && candidate.accSamples.length < 64) {
+            candidate.accSamples.push(hAcc);
+          }
+          candidate.endTs = ts;
+          candidate.lastPoint = point;
+          if (candidate.points.length < 64) {
+            candidate.points.push({ coord, ts, activity, speedMps });
+          }
+        } else if (candidate.endTs - candidate.startTs >= minStayDurationS && candidate.count >= 2) {
+          const exitTs = candidate.endTs;
+          const exitCoord: [number, number] = [candidate.lastPoint.lon, candidate.lastPoint.lat];
+          emitStayCandidate({
+            startTs: candidate.startTs,
+            endTs: candidate.endTs,
+            lat: candidate.sumLat / candidate.count,
+            lon: candidate.sumLon / candidate.count,
+            maxDistM: candidate.maxDistM,
+            accSamples: candidate.accSamples,
+          });
+          candidate = {
+            kind: "move",
+            startTs: exitTs,
+            endTs: ts,
+            points: [
+              { coord: exitCoord, ts: exitTs },
+              { coord, ts },
+            ],
+            activities: activity !== null || speedMps !== null ? [{ activity, speedMps }] : [],
+            dwellAnchor: {
+              lat: point.lat,
+              lon: point.lon,
+              startIdx: 1,
+              startTs: ts,
+              lastTs: ts,
+              count: 1,
+              maxDistM: 0,
+              accSamples: hAcc !== null ? [hAcc] : [],
+              sumLat: point.lat,
+              sumLon: point.lon,
+            },
+          };
+        } else {
+          const move: GoogleRawMoveCandidate = {
+            kind: "move",
+            startTs: candidate.startTs,
+            endTs: ts,
+            points: candidate.points.map((p) => ({ coord: p.coord, ts: p.ts })),
+            activities: candidate.points
+              .filter((p) => p.activity !== null || p.speedMps !== null)
+              .map((p) => ({ activity: p.activity, speedMps: p.speedMps })),
+            dwellAnchor: null,
+          };
+          appendMovePoint(move, coord, ts, activity, speedMps);
+          move.dwellAnchor = {
+            lat: point.lat,
+            lon: point.lon,
+            startIdx: move.points.length - 1,
+            startTs: ts,
+            lastTs: ts,
+            count: 1,
+            maxDistM: 0,
+            accSamples: hAcc !== null ? [hAcc] : [],
+            sumLat: point.lat,
+            sumLon: point.lon,
+          };
+          candidate = move;
+        }
+        continue;
+      }
+
+      const dwell = candidate.dwellAnchor;
+      if (dwell && haversineDistance(dwell.lat, dwell.lon, point.lat, point.lon) <= stayRadiusThresholdM) {
+        const dist = haversineDistance(dwell.lat, dwell.lon, point.lat, point.lon);
+        dwell.sumLat += point.lat;
+        dwell.sumLon += point.lon;
+        dwell.count += 1;
+        dwell.lastTs = ts;
+        dwell.maxDistM = Math.max(dwell.maxDistM, dist);
+        if (hAcc !== null && dwell.accSamples.length < 64) {
+          dwell.accSamples.push(hAcc);
+        }
+        if (dwell.lastTs - dwell.startTs >= minStayDurationS && dwell.count >= 2) {
+          emitMoveCandidate(candidate, dwell.startIdx + 1, dwell.startTs);
+          candidate = {
+            kind: "anchor",
+            anchorLat: dwell.sumLat / dwell.count,
+            anchorLon: dwell.sumLon / dwell.count,
+            sumLat: dwell.sumLat,
+            sumLon: dwell.sumLon,
+            count: dwell.count,
+            maxDistM: dwell.maxDistM,
+            accSamples: dwell.accSamples,
+            startTs: dwell.startTs,
+            endTs: dwell.lastTs,
+            lastPoint: point,
+            points: [{ coord, ts, activity, speedMps }],
+          };
+        } else {
+          appendMovePoint(candidate, coord, ts, activity, speedMps);
+        }
+      } else {
+        appendMovePoint(candidate, coord, ts, activity, speedMps);
+        candidate.dwellAnchor = {
+          lat: point.lat,
+          lon: point.lon,
+          startIdx: candidate.points.length - 1,
+          startTs: ts,
+          lastTs: ts,
+          count: 1,
+          maxDistM: 0,
+          accSamples: hAcc !== null ? [hAcc] : [],
+          sumLat: point.lat,
+          sumLon: point.lon,
+        };
+      }
+    }
+  });
+
+  flushCandidate();
+  reportProgress(onProgress, "materialize", "Reconstructing Google Timeline history", 1, 1, signal);
+}
+
+function mergedCoveredIntervals(state: MutableState): Array<{ start: number; end: number }> {
+  const raw = [
+    ...state.rows.stays.map((row) => ({ start: row.start_ts, end: row.end_ts })),
+    ...state.rows.moves.map((row) => ({ start: row.start_ts, end: row.end_ts })),
+    ...state.rows.no_data_gaps.map((row) => ({ start: row.start_ts, end: row.end_ts })),
+  ]
+    .filter(
+      (interval): interval is { start: number; end: number } => interval.end !== null && interval.end > interval.start,
+    )
+    .sort((lhs, rhs) => lhs.start - rhs.start || lhs.end - rhs.end);
+
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const interval of raw) {
+    const previous = merged.at(-1);
+    if (previous && interval.start <= previous.end) {
+      previous.end = Math.max(previous.end, interval.end);
+    } else {
+      merged.push({ ...interval });
+    }
+  }
+  return merged;
 }

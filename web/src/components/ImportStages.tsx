@@ -40,7 +40,7 @@ export function EmptyState({
       </button>
       <button className="text-button zip-select-btn" type="button" onClick={onSelectZip}>
         <Archive size={15} aria-hidden="true" />
-        <span>{t.selectZipLabel || "or select a .zip archive"}</span>
+        <span>{t.selectZipLabel || "or select a .zip or .json file"}</span>
       </button>
     </div>
   );

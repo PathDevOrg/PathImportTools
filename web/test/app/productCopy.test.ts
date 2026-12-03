@@ -15,8 +15,10 @@ describe("productCopy", () => {
     const appSource = readFileSync(new URL("../../src/app/App.tsx", import.meta.url), "utf8");
     const componentSource = readFileSync(new URL("../../src/components/ImportStages.tsx", import.meta.url), "utf8");
 
-    expect(productCopy.heroTitle).toBe("Convert Arc and Moves backups locally");
-    expect(productCopy.heroBody).toBe("Select a backup folder. Path Import creates a database file locally.");
+    expect(productCopy.heroTitle).toBe("Convert Google Timeline, Arc, and Moves backups locally");
+    expect(productCopy.heroBody).toBe(
+      "Select a backup folder, .zip archive, or .json export. Path Import creates a database file locally.",
+    );
     expect(productCopy.githubRepoHref).toBe("https://github.com/PathDevOrg/PathImportTools");
     expect(appSource).toContain("githubRepoHref");
     expect(appSource).toContain("github-badge");

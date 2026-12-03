@@ -3,8 +3,8 @@ export const productCopy = {
   githubRepoLabel: "View source on GitHub",
   githubRepoHref: "https://github.com/PathDevOrg/PathImportTools",
   navHomeLabel: "Path Import home",
-  heroTitle: "Convert Arc and Moves backups locally",
-  heroBody: "Select a backup folder. Path Import creates a database file locally.",
+  heroTitle: "Convert Google Timeline, Arc, and Moves backups locally",
+  heroBody: "Select a backup folder, .zip archive, or .json export. Path Import creates a database file locally.",
   selectFolderLabel: "Select backup folder",
   workingStep: "Step 2 of 3",
   workingTitle: "Converting data",
@@ -21,8 +21,9 @@ export const productCopy = {
   savedStatus: "Saved to disk",
   downloadAgainLabel: "Download again",
   chooseAnotherLabel: "Choose another folder",
-  errorTitle: "This folder was not recognized",
-  errorFallback: "Choose the folder that contains Arc Export, Arc Previous Backups, or Moves json/daily/storyline.",
+  errorTitle: "This backup was not recognized",
+  errorFallback:
+    "Choose the folder, .zip, or .json file containing Google Timeline, Arc Export, Arc Previous Backups, or Moves data.",
   errorUnknownTitle: "Something went wrong",
   privacyStatement:
     "Path Import is designed to work offline: everything you select is read and converted entirely on this device, with no uploads, and you can disconnect from the internet once the app has loaded.",
